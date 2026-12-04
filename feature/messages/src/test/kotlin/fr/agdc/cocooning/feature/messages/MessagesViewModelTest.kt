@@ -433,9 +433,9 @@ class MessagesViewModelTest {
             fr.agdc.cocooning.core.messagerie.domaine.Reaction(IdMembre("elle"), "😂"),
             fr.agdc.cocooning.core.messagerie.domaine.Reaction(IdMembre("moi"), "❤️"),
         )
-        val membres = mapOf("elle" to ApparenceMembre("Alex", 0xFF6B4FBB))
+        val membres = mapOf("elle" to ApparenceMembre("Myla", 0xFF6B4FBB))
         val lignes = auteursReactions(reactions, IdMembre("moi"), membres, "ton partenaire")
-        assertEquals(listOf("Toi" to "❤️", "Alex" to "😂"), lignes.map { it.nom to it.reaction.emoji })
+        assertEquals(listOf("Toi" to "❤️", "Myla" to "😂"), lignes.map { it.nom to it.reaction.emoji })
         assertTrue(lignes.first().moi)
         // Prénom pas encore reçu : celui connu de l'écran.
         assertEquals("ton partenaire", auteursReactions(reactions.take(1), IdMembre("moi"), emptyMap(), "ton partenaire").single().nom)

@@ -26,7 +26,7 @@ class FormatContenuTest {
             base().copy(accuse = ContenuClair.Accuse(ContenuClair.TypeAccuse.Lu, listOf("a", "b"))),
             base().copy(accuse = ContenuClair.Accuse(ContenuClair.TypeAccuse.Recu, listOf("a"))),
             base().copy(ecriture = ContenuClair.Ecriture(enCours = true)),
-            base().copy(profil = ContenuClair.Profil("Alex", ContenuClair.Sexe.Femme)),
+            base().copy(profil = ContenuClair.Profil("Myla", ContenuClair.Sexe.Femme)),
             base().copy(profil = ContenuClair.Profil("Yassine", ContenuClair.Sexe.Homme)),
             base().copy(humeur = ContenuClair.Humeur(listOf("calme", "fatigue"), "Longue journée")),
             base().copy(humeur = ContenuClair.Humeur(efface = true)),
@@ -47,7 +47,7 @@ class FormatContenuTest {
         )
         assertEquals(listOf("x"), (accuse as Contenu.Accuse).cibles)
         assertEquals(ContenuClair.TypeAccuse.Lu, accuse.type)
-        val profil = FormatContenu.decoder(FormatContenu.encoder(base().copy(profil = ContenuClair.Profil("Alex", ContenuClair.Sexe.Femme))))
+        val profil = FormatContenu.decoder(FormatContenu.encoder(base().copy(profil = ContenuClair.Profil("Myla", ContenuClair.Sexe.Femme))))
         assertEquals(ContenuClair.Sexe.Femme, (profil as Contenu.Profil).sexe)
         val humeur = FormatContenu.decoder(FormatContenu.encoder(base().copy(humeur = ContenuClair.Humeur(efface = true))))
         assertTrue((humeur as Contenu.Humeur).humeur.efface)

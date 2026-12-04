@@ -51,12 +51,12 @@ class DonneesTest {
 
     private suspend fun couple(http: HttpClient): Pair<ClientSimule, ClientSimule> {
         val yassine = ClientSimule(http, "yassine")
-        val alex = ClientSimule(http, "alex")
+        val myla = ClientSimule(http, "myla")
         val invitation = yassine.creerEspace().invitation!!
-        alex.rejoindre(invitation.code)
+        myla.rejoindre(invitation.code)
         yassine.authentifier()
-        alex.authentifier()
-        return yassine to alex
+        myla.authentifier()
+        return yassine to myla
     }
 
     private suspend fun ClientSimule.donnees(): DonneesServeur = http.get(CheminsApi.MOI) { bearerAuth(jeton) }.body()
@@ -88,14 +88,14 @@ class DonneesTest {
 
     @Test
     fun `le membre voit ce que le serveur garde sur lui, sans jeton de notification`() = serveur { http, _ ->
-        val (yassine, alex) = couple(http)
+        val (yassine, myla) = couple(http)
         http.put(CheminsApi.REVEIL) {
             bearerAuth(yassine.jeton)
             json(ReveilApi(TypeReveil.Fcm, "jeton-fcm-secret"))
         }
         yassine.sauvegarder(1)
-        alex.publierCles()
-        alex.envoyer("m1", yassine.appareil to byteArrayOf(1))
+        myla.publierCles()
+        myla.envoyer("m1", yassine.appareil to byteArrayOf(1))
         yassine.envoyerMedia()
 
         val donnees = yassine.donnees()
@@ -112,10 +112,10 @@ class DonneesTest {
 
     @Test
     fun `effacer un membre retire compte, appareils, sauvegarde et messages en attente`() = serveur { http, services ->
-        val (yassine, alex) = couple(http)
+        val (yassine, myla) = couple(http)
         yassine.sauvegarder(1)
-        alex.publierCles()
-        alex.envoyer("m1", yassine.appareil to byteArrayOf(1))
+        myla.publierCles()
+        myla.envoyer("m1", yassine.appareil to byteArrayOf(1))
         val note = http.put(CheminsApi.note("n1")) {
             bearerAuth(yassine.jeton)
             json(DepotNote(0, byteArrayOf(4)))
@@ -133,41 +133,41 @@ class DonneesTest {
             assertEquals(0, premier("SELECT COUNT(*) FROM appareils WHERE membre = ?", yassine.membre) { it.getInt(1) })
             assertEquals(0, premier("SELECT COUNT(*) FROM cles WHERE appareil = ?", yassine.appareil) { it.getInt(1) })
         }
-        // Alex reste seule dans l'espace, avec la note commune.
-        val espace = alex.espace()
-        assertEquals(listOf(alex.membre), espace.membres.map { it.id })
-        assertEquals(1, alex.donnees().notesCommunes)
+        // Myla reste seule dans l'espace, avec la note commune.
+        val espace = myla.espace()
+        assertEquals(listOf(myla.membre), espace.membres.map { it.id })
+        assertEquals(1, myla.donnees().notesCommunes)
     }
 
     @Test
     fun `les medias deja recus sont effaces, ceux que l'autre attend restent`() = serveur { http, _ ->
-        val (yassine, alex) = couple(http)
+        val (yassine, myla) = couple(http)
         val recu = yassine.envoyerMedia()
         val attendu = yassine.envoyerMedia()
-        recevoir(alex, recu)()
+        recevoir(myla, recu)()
 
         yassine.effacer()
 
         assertFalse(File(medias, recu).exists())
         assertTrue(File(medias, attendu).exists())
-        val etat = http.get(CheminsApi.media(attendu)) { bearerAuth(alex.jeton) }
+        val etat = http.get(CheminsApi.media(attendu)) { bearerAuth(myla.jeton) }
         assertEquals(HttpStatusCode.OK, etat.status)
     }
 
     @Test
     fun `le dernier membre qui part efface tout l'espace`() = serveur { http, services ->
-        val (yassine, alex) = couple(http)
+        val (yassine, myla) = couple(http)
         http.put(CheminsApi.note("n1")) {
-            bearerAuth(alex.jeton)
+            bearerAuth(myla.jeton)
             json(DepotNote(0, byteArrayOf(4)))
         }
         http.put(CheminsApi.note2("n1")) {
-            bearerAuth(alex.jeton)
+            bearerAuth(myla.jeton)
             json(DepotNote(0, byteArrayOf(5)))
         }
-        val media = alex.envoyerMedia()
+        val media = myla.envoyerMedia()
         yassine.effacer()
-        alex.effacer()
+        myla.effacer()
 
         assertFalse(File(medias, media).exists())
         services.base.tx {

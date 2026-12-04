@@ -60,11 +60,11 @@ class PreferencesChiffreesTest {
     @Test
     fun lesPreferencesFontLAllerRetourEtNApparaissentPasEnClair() = runTest {
         val serialiseur = SerialiseurChiffre(PreferencesFileSerializer, ChiffreurEnMemoire(), "reglages")
-        val avant = mutablePreferencesOf(prenom to "Alex", partage to true, delai to 5)
+        val avant = mutablePreferencesOf(prenom to "Myla", partage to true, delai to 5)
 
         val octets = serialiseur.ecrire(avant)
 
-        assertFalse(String(octets, Charsets.ISO_8859_1).contains("Alex"))
+        assertFalse(String(octets, Charsets.ISO_8859_1).contains("Myla"))
         assertFalse(String(octets, Charsets.ISO_8859_1).contains("partage_cycle"))
         assertEquals(avant, serialiseur.readFrom(ByteArrayInputStream(octets)))
     }
@@ -72,7 +72,7 @@ class PreferencesChiffreesTest {
     @Test(expected = CorruptionException::class)
     fun unFichierModifieEstRefuse() = runTest {
         val serialiseur = SerialiseurChiffre(PreferencesFileSerializer, ChiffreurEnMemoire(), "reglages")
-        val octets = serialiseur.ecrire(mutablePreferencesOf(prenom to "Alex"))
+        val octets = serialiseur.ecrire(mutablePreferencesOf(prenom to "Myla"))
         octets[octets.size - 1] = (octets[octets.size - 1].toInt() xor 1).toByte()
         serialiseur.readFrom(ByteArrayInputStream(octets))
     }
@@ -80,13 +80,13 @@ class PreferencesChiffreesTest {
     @Test(expected = CorruptionException::class)
     fun unFichierCopieDUnAutreMagasinEstRefuse() = runTest {
         val chiffreur = ChiffreurEnMemoire()
-        val octets = SerialiseurChiffre(PreferencesFileSerializer, chiffreur, "reglages").ecrire(mutablePreferencesOf(prenom to "Alex"))
+        val octets = SerialiseurChiffre(PreferencesFileSerializer, chiffreur, "reglages").ecrire(mutablePreferencesOf(prenom to "Myla"))
         SerialiseurChiffre(PreferencesFileSerializer, chiffreur, "autre").readFrom(ByteArrayInputStream(octets))
     }
 
     @Test(expected = CorruptionException::class)
     fun sansLaBonneCleLeFichierEstIllisible() = runTest {
-        val octets = SerialiseurChiffre(PreferencesFileSerializer, ChiffreurEnMemoire(), "reglages").ecrire(mutablePreferencesOf(prenom to "Alex"))
+        val octets = SerialiseurChiffre(PreferencesFileSerializer, ChiffreurEnMemoire(), "reglages").ecrire(mutablePreferencesOf(prenom to "Myla"))
         SerialiseurChiffre(PreferencesFileSerializer, ChiffreurEnMemoire(), "reglages").readFrom(ByteArrayInputStream(octets))
     }
 
@@ -98,8 +98,8 @@ class PreferencesChiffreesTest {
             scope = backgroundScope,
             produceFile = { fichier },
         )
-        premier.edit { it[prenom] = "Alex"; it[delai] = 5 }
-        assertEquals("Alex", premier.data.first()[prenom])
+        premier.edit { it[prenom] = "Myla"; it[delai] = 5 }
+        assertEquals("Myla", premier.data.first()[prenom])
         assertTrue(fichier.length() > 0)
 
         // Autre clé (Keystore effacé) : le gestionnaire de corruption rend des préférences vides.

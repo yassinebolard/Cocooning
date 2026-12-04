@@ -138,7 +138,7 @@ object ConseilsCycle {
     }
 
     /**
-     * Alerte avant les règles (EF-NTF-03) : « Les règles de Alex sont attendues dans 2 à 4 jours. »
+     * Alerte avant les règles (EF-NTF-03) : « Les règles de Myla sont attendues dans 2 à 4 jours. »
      * Nulle quand la fourchette n'est pas partagée ou déjà commencée.
      */
     fun alerteRegles(resume: ResumeCycle, prenom: String, aujourdhui: LocalDate): String? {

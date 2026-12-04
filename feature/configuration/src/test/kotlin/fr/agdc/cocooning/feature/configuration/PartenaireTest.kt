@@ -12,13 +12,13 @@ import org.junit.Test
 class PartenaireTest {
 
     private val etat = EtatProfils(
-        moi = Profil("Alex", Sexe.Femme),
+        moi = Profil("Myla", Sexe.Femme),
         autres = mapOf("m-yassine" to Profil("Yassine", Sexe.Homme, couleur = "ciel")),
     )
 
     @Test
     fun `sans partenaire, rien a nommer`() {
-        val ui = partenaireDe(EtatProfils(moi = Profil("Alex", Sexe.Femme)))
+        val ui = partenaireDe(EtatProfils(moi = Profil("Myla", Sexe.Femme)))
         assertTrue(ui.charge)
         assertNull(ui.membre)
     }

@@ -11,7 +11,7 @@ class SauvegardeChiffreeTest {
 
     /** Coût réduit : les tests vérifient le format, pas la lenteur. */
     private val rapide = ParametresArgon2(memoireKio = 1024, iterations = 1, parallelisme = 1)
-    private val phrase = "Le chat de Alex dort sur le radiateur bleu"
+    private val phrase = "Le chat de Myla dort sur le radiateur bleu"
     private val contenu = ContenuSauvegarde(
         mapOf("cle/cocooning_cycle.db" to "0123abcd".toByteArray(), "base/cocooning_cycle.db" to ByteArray(5000) { it.toByte() }),
     )
@@ -33,16 +33,16 @@ class SauvegardeChiffreeTest {
 
     @Test
     fun majusculesEspacesEtAccentsComposesNeComptentPas() {
-        val fichier = SauvegardeChiffree.sceller(contenu, "Mon été à Biarritz avec Alex", rapide)
+        val fichier = SauvegardeChiffree.sceller(contenu, "Mon été à Biarritz avec Myla", rapide)
         // « é » décomposé (e + accent), majuscules différentes, espaces en trop.
-        val relu = SauvegardeChiffree.ouvrir(fichier, "  mon été   à BIARRITZ avec alex ")
+        val relu = SauvegardeChiffree.ouvrir(fichier, "  mon été   à BIARRITZ avec myla ")
         assertArrayEquals(contenu["cle/cocooning_cycle.db"], relu["cle/cocooning_cycle.db"])
     }
 
     @Test(expected = EchecOuverture.PhraseIncorrecte::class)
     fun uneMauvaisePhraseEstRefusee() {
         val fichier = SauvegardeChiffree.sceller(contenu, phrase, rapide)
-        SauvegardeChiffree.ouvrir(fichier, "Le chat de Alex dort sur le radiateur vert")
+        SauvegardeChiffree.ouvrir(fichier, "Le chat de Myla dort sur le radiateur vert")
     }
 
     @Test(expected = EchecOuverture.PhraseIncorrecte::class)
@@ -118,8 +118,8 @@ class PhraseRecuperationTest {
 
     @Test
     fun unePhraseDeQuelquesMotsEstAcceptee() {
-        val correcte = PhraseRecuperation.evaluer("Alex aime les crêpes au sucre")
+        val correcte = PhraseRecuperation.evaluer("Myla aime les crêpes au sucre")
         assertTrue(correcte.acceptable)
-        assertEquals(Niveau.Solide, niveau("Le chat de Alex dort sur le radiateur bleu"))
+        assertEquals(Niveau.Solide, niveau("Le chat de Myla dort sur le radiateur bleu"))
     }
 }

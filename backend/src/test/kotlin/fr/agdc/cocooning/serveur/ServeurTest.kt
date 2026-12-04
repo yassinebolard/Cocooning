@@ -56,7 +56,7 @@ import java.util.Collections
 
 /**
  * Tests d'intégration : le vrai serveur Ktor, sa base SQLite en mémoire, et deux téléphones
- * simulés (Yassine et Alex) qui passent par l'API HTTP comme le fera l'appli.
+ * simulés (Yassine et Myla) qui passent par l'API HTTP comme le fera l'appli.
  */
 class ServeurTest {
 
@@ -93,17 +93,17 @@ class ServeurTest {
         test(http, services)
     }
 
-    /** Yassine crée l'espace, Alex le rejoint, chacun s'authentifie et publie ses clés. */
+    /** Yassine crée l'espace, Myla le rejoint, chacun s'authentifie et publie ses clés. */
     private suspend fun couple(http: HttpClient): Pair<ClientSimule, ClientSimule> {
         val yassine = ClientSimule(http, "yassine")
-        val alex = ClientSimule(http, "alex")
+        val myla = ClientSimule(http, "myla")
         val invitation = yassine.creerEspace().invitation!!
-        assertEquals(HttpStatusCode.Created, alex.rejoindre(invitation.code).status)
-        listOf(yassine, alex).forEach {
+        assertEquals(HttpStatusCode.Created, myla.rejoindre(invitation.code).status)
+        listOf(yassine, myla).forEach {
             it.authentifier()
             it.publierCles()
         }
-        return yassine to alex
+        return yassine to myla
     }
 
     @Test
@@ -115,31 +115,31 @@ class ServeurTest {
 
     @Test
     fun `parcours complet - inscription, cles, message chiffre, releve et acquittement`() = serveur { http, _ ->
-        val (yassine, alex) = couple(http)
-        assertEquals(yassine.inscription.espace, alex.inscription.espace)
-        assertEquals(1, alex.inscription.numero)
+        val (yassine, myla) = couple(http)
+        assertEquals(yassine.inscription.espace, myla.inscription.espace)
+        assertEquals(1, myla.inscription.numero)
 
         val espace = yassine.espace()
         assertEquals(2, espace.membres.size)
-        assertEquals(listOf(alex.appareil), espace.membres.single { it.id == alex.membre }.appareils.map { it.id })
+        assertEquals(listOf(myla.appareil), espace.membres.single { it.id == myla.membre }.appareils.map { it.id })
 
-        // Yassine récupère le paquet de Alex : une pré-clé unique part, elle ne sera jamais redonnée.
-        val paquet = yassine.paquetsMembre(alex.membre).paquets.single()
-        assertArrayEquals(alex.identite, paquet.identite)
+        // Yassine récupère le paquet de Myla : une pré-clé unique part, elle ne sera jamais redonnée.
+        val paquet = yassine.paquetsMembre(myla.membre).paquets.single()
+        assertArrayEquals(myla.identite, paquet.identite)
         assertEquals(1, paquet.preCleUnique!!.id)
-        assertEquals(99, alex.etatCles().preClesUniquesRestantes)
-        assertEquals(2, yassine.paquetsMembre(alex.membre).paquets.single().preCleUnique!!.id)
+        assertEquals(99, myla.etatCles().preClesUniquesRestantes)
+        assertEquals(2, yassine.paquetsMembre(myla.membre).paquets.single().preCleUnique!!.id)
 
         val chiffre = octetsAleatoires(180)
-        val depot = yassine.envoyer("m-1", alex.appareil to chiffre)
+        val depot = yassine.envoyer("m-1", myla.appareil to chiffre)
         assertEquals(HttpStatusCode.Created, depot.status)
         val accuse = depot.body<AccuseDepot>()
         assertEquals(horloge.millis(), accuse.deposeLe)
 
         // Renvoi après une coupure : même accusé, aucun doublon.
-        assertEquals(accuse, yassine.envoyer("m-1", alex.appareil to chiffre).body<AccuseDepot>())
+        assertEquals(accuse, yassine.envoyer("m-1", myla.appareil to chiffre).body<AccuseDepot>())
 
-        val releve = alex.relever()
+        val releve = myla.relever()
         val recu = releve.messages.single()
         assertArrayEquals(chiffre, recu.contenu)
         assertEquals("m-1", recu.id)
@@ -149,57 +149,57 @@ class ServeurTest {
         assertFalse(releve.suite)
         assertTrue("Rien pour l'expéditeur", yassine.relever().messages.isEmpty())
 
-        assertEquals(HttpStatusCode.NoContent, alex.acquitter(listOf(recu.seq)).status)
-        assertTrue(alex.relever().messages.isEmpty())
+        assertEquals(HttpStatusCode.NoContent, myla.acquitter(listOf(recu.seq)).status)
+        assertTrue(myla.relever().messages.isEmpty())
     }
 
     @Test
     fun `releve par pages, dans l'ordre d'arrivee`() = serveur { http, _ ->
-        val (yassine, alex) = couple(http)
-        repeat(5) { yassine.envoyer("m-$it", alex.appareil to byteArrayOf(it.toByte())) }
-        val page1 = alex.relever(limite = 3)
+        val (yassine, myla) = couple(http)
+        repeat(5) { yassine.envoyer("m-$it", myla.appareil to byteArrayOf(it.toByte())) }
+        val page1 = myla.relever(limite = 3)
         assertEquals(listOf("m-0", "m-1", "m-2"), page1.messages.map { it.id })
         assertTrue(page1.suite)
-        val page2 = alex.relever(apres = page1.messages.last().seq, limite = 3)
+        val page2 = myla.relever(apres = page1.messages.last().seq, limite = 3)
         assertEquals(listOf("m-3", "m-4"), page2.messages.map { it.id })
         assertFalse(page2.suite)
     }
 
     @Test
     fun `on n'acquitte pas les messages d'un autre appareil`() = serveur { http, _ ->
-        val (yassine, alex) = couple(http)
-        yassine.envoyer("m-1", alex.appareil to byteArrayOf(1))
-        val seq = alex.relever().messages.single().seq
+        val (yassine, myla) = couple(http)
+        yassine.envoyer("m-1", myla.appareil to byteArrayOf(1))
+        val seq = myla.relever().messages.single().seq
         yassine.acquitter(listOf(seq))
-        assertEquals(1, alex.relever().messages.size)
+        assertEquals(1, myla.relever().messages.size)
     }
 
     @Test
     fun `sans jeton, ou avec un jeton expire, tout est refuse`() = serveur { http, _ ->
-        val (_, alex) = couple(http)
+        val (_, myla) = couple(http)
         assertEquals(HttpStatusCode.Unauthorized, http.get(CheminsApi.ESPACE).status)
         assertEquals(HttpStatusCode.Unauthorized, http.get(CheminsApi.ESPACE) { bearerAuth("faux") }.status)
         horloge.avancer(Duration.ofMinutes(16))
-        assertEquals(HttpStatusCode.Unauthorized, http.get(CheminsApi.ESPACE) { bearerAuth(alex.jeton) }.status)
-        alex.authentifier()
-        assertEquals(HttpStatusCode.OK, http.get(CheminsApi.ESPACE) { bearerAuth(alex.jeton) }.status)
+        assertEquals(HttpStatusCode.Unauthorized, http.get(CheminsApi.ESPACE) { bearerAuth(myla.jeton) }.status)
+        myla.authentifier()
+        assertEquals(HttpStatusCode.OK, http.get(CheminsApi.ESPACE) { bearerAuth(myla.jeton) }.status)
     }
 
     @Test
     fun `defi a usage unique, signature d'une autre cle refusee`() = serveur { http, _ ->
-        val (yassine, alex) = couple(http)
-        val defi = alex.demanderDefi().defi
+        val (yassine, myla) = couple(http)
+        val defi = myla.demanderDefi().defi
         // Signé par la clé de Yassine : refusé, et le défi est consommé quand même.
-        assertEquals(HttpStatusCode.Unauthorized, alex.demanderJeton(defi, alex.signer(defi, yassine.cles)).status)
-        assertEquals(HttpStatusCode.Unauthorized, alex.demanderJeton(defi, alex.signer(defi)).status)
+        assertEquals(HttpStatusCode.Unauthorized, myla.demanderJeton(defi, myla.signer(defi, yassine.cles)).status)
+        assertEquals(HttpStatusCode.Unauthorized, myla.demanderJeton(defi, myla.signer(defi)).status)
 
-        val autre = alex.demanderDefi().defi
-        assertEquals(HttpStatusCode.OK, alex.demanderJeton(autre, alex.signer(autre)).status)
-        assertEquals(HttpStatusCode.Unauthorized, alex.demanderJeton(autre, alex.signer(autre)).status)
+        val autre = myla.demanderDefi().defi
+        assertEquals(HttpStatusCode.OK, myla.demanderJeton(autre, myla.signer(autre)).status)
+        assertEquals(HttpStatusCode.Unauthorized, myla.demanderJeton(autre, myla.signer(autre)).status)
 
-        val expire = alex.demanderDefi().defi
+        val expire = myla.demanderDefi().defi
         horloge.avancer(Duration.ofSeconds(61))
-        assertEquals(HttpStatusCode.Unauthorized, alex.demanderJeton(expire, alex.signer(expire)).status)
+        assertEquals(HttpStatusCode.Unauthorized, myla.demanderJeton(expire, myla.signer(expire)).status)
     }
 
     @Test
@@ -207,7 +207,7 @@ class ServeurTest {
         val yassine = ClientSimule(http, "yassine")
         val code = yassine.creerEspace().invitation!!.code
         assertEquals(8, code.length)
-        assertEquals(HttpStatusCode.Created, ClientSimule(http, "alex").rejoindre(code.lowercase()).status)
+        assertEquals(HttpStatusCode.Created, ClientSimule(http, "myla").rejoindre(code.lowercase()).status)
         assertEquals(HttpStatusCode.NotFound, ClientSimule(http, "intrus").rejoindre(code).status)
 
         yassine.authentifier()
@@ -233,7 +233,7 @@ class ServeurTest {
 
     @Test
     fun `chaque appareil actif du membre vise doit etre servi`() = serveur { http, _ ->
-        val (yassine, alex) = couple(http)
+        val (yassine, myla) = couple(http)
         val aMoi = yassine.envoyer("m-1", yassine.appareil to byteArrayOf(1))
         assertEquals(HttpStatusCode.Conflict, aMoi.status)
         assertEquals(listOf(yassine.appareil), aMoi.body<ErreurApi>().appareils!!.enTrop)
@@ -241,26 +241,26 @@ class ServeurTest {
         val inconnu = yassine.envoyer("m-2", "appareil-inconnu" to byteArrayOf(1))
         assertEquals(listOf("appareil-inconnu"), inconnu.body<ErreurApi>().appareils!!.enTrop)
 
-        val enDouble = yassine.envoyer("m-3", alex.appareil to byteArrayOf(1), alex.appareil to byteArrayOf(2))
+        val enDouble = yassine.envoyer("m-3", myla.appareil to byteArrayOf(1), myla.appareil to byteArrayOf(2))
         assertEquals(HttpStatusCode.BadRequest, enDouble.status)
-        assertTrue(alex.relever().messages.isEmpty())
+        assertTrue(myla.relever().messages.isEmpty())
     }
 
     @Test
     fun `un message trop gros est refuse`() = serveur(ConfigServeur(inscriptionsParHeure = 1000, tailleMaxEnveloppe = 1024)) { http, _ ->
-        val (yassine, alex) = couple(http)
-        assertEquals(HttpStatusCode.PayloadTooLarge, yassine.envoyer("m-1", alex.appareil to ByteArray(1025)).status)
-        assertEquals(HttpStatusCode.Created, yassine.envoyer("m-2", alex.appareil to ByteArray(1024)).status)
+        val (yassine, myla) = couple(http)
+        assertEquals(HttpStatusCode.PayloadTooLarge, yassine.envoyer("m-1", myla.appareil to ByteArray(1025)).status)
+        assertEquals(HttpStatusCode.Created, yassine.envoyer("m-2", myla.appareil to ByteArray(1024)).status)
     }
 
     @Test
     fun `deux espaces ne se voient pas`() = serveur { http, _ ->
-        val (yassine, alex) = couple(http)
+        val (yassine, myla) = couple(http)
         val (autre, _) = couple(http)
-        assertEquals(HttpStatusCode.NotFound, autre.paquets(alex.membre).status)
-        val intrusion = autre.envoyer("m-1", alex.appareil to byteArrayOf(1))
+        assertEquals(HttpStatusCode.NotFound, autre.paquets(myla.membre).status)
+        val intrusion = autre.envoyer("m-1", myla.appareil to byteArrayOf(1))
         assertEquals(HttpStatusCode.Conflict, intrusion.status)
-        assertTrue(alex.relever().messages.isEmpty())
+        assertTrue(myla.relever().messages.isEmpty())
         assertEquals(2, yassine.espace().membres.size)
     }
 
@@ -285,37 +285,37 @@ class ServeurTest {
     }
 
     @Test
-    fun `nouveau telephone de Alex avec son secret de recuperation`() = serveur { http, _ ->
-        val (yassine, alex) = couple(http)
-        yassine.envoyer("avant", alex.appareil to byteArrayOf(1))
-        val ancienAppareil = alex.appareil
-        val ancienJeton = alex.jeton
+    fun `nouveau telephone de Myla avec son secret de recuperation`() = serveur { http, _ ->
+        val (yassine, myla) = couple(http)
+        yassine.envoyer("avant", myla.appareil to byteArrayOf(1))
+        val ancienAppareil = myla.appareil
+        val ancienJeton = myla.jeton
 
-        assertEquals(HttpStatusCode.Forbidden, alex.remplacerTelephone(octetsAleatoires(32)).status)
-        assertEquals(HttpStatusCode.Created, alex.remplacerTelephone().status)
-        assertTrue(alex.appareil != ancienAppareil)
-        assertEquals("Même numéro : l'autre côté voit l'identité changer", 1, alex.inscription.numero)
+        assertEquals(HttpStatusCode.Forbidden, myla.remplacerTelephone(octetsAleatoires(32)).status)
+        assertEquals(HttpStatusCode.Created, myla.remplacerTelephone().status)
+        assertTrue(myla.appareil != ancienAppareil)
+        assertEquals("Même numéro : l'autre côté voit l'identité changer", 1, myla.inscription.numero)
 
         // L'ancien téléphone est coupé, sa boîte vidée.
         assertEquals(HttpStatusCode.Unauthorized, http.get(CheminsApi.ESPACE) { bearerAuth(ancienJeton) }.status)
-        alex.authentifier()
-        assertTrue(alex.relever().messages.isEmpty())
+        myla.authentifier()
+        assertTrue(myla.relever().messages.isEmpty())
 
         // Yassine voit le nouvel appareil, et ne peut plus écrire à l'ancien.
-        val appareils = yassine.espace().membres.single { it.id == alex.membre }.appareils.map { it.id }
-        assertEquals(listOf(alex.appareil), appareils)
+        val appareils = yassine.espace().membres.single { it.id == myla.membre }.appareils.map { it.id }
+        assertEquals(listOf(myla.appareil), appareils)
         val versAncien = yassine.envoyer("apres-1", ancienAppareil to byteArrayOf(2))
         assertEquals(listOf(ancienAppareil), versAncien.body<ErreurApi>().appareils!!.enTrop)
-        assertTrue("Pas de clés publiées pour le nouveau téléphone", yassine.paquetsMembre(alex.membre).paquets.isEmpty())
+        assertTrue("Pas de clés publiées pour le nouveau téléphone", yassine.paquetsMembre(myla.membre).paquets.isEmpty())
 
-        alex.publierCles()
-        assertEquals(HttpStatusCode.Created, yassine.envoyer("apres-2", alex.appareil to byteArrayOf(3)).status)
-        assertEquals(listOf("apres-2"), alex.relever().messages.map { it.id })
+        myla.publierCles()
+        assertEquals(HttpStatusCode.Created, yassine.envoyer("apres-2", myla.appareil to byteArrayOf(3)).status)
+        assertEquals(listOf("apres-2"), myla.relever().messages.map { it.id })
     }
 
     @Test
     fun `media chiffre envoye par morceaux, repris, telecharge puis purge`() = serveur { http, services ->
-        val (yassine, alex) = couple(http)
+        val (yassine, myla) = couple(http)
         val media = octetsAleatoires(150_000) // 3 morceaux de 64 Kio, le dernier plus court
         val cree = http.post(CheminsApi.MEDIAS) {
             bearerAuth(yassine.jeton)
@@ -335,48 +335,48 @@ class ServeurTest {
         val etat = http.get(CheminsApi.media(cree.id)) { bearerAuth(yassine.jeton) }.body<EtatMedia>()
         assertEquals(listOf(0, 2), etat.morceauxRecus)
         // Seul l'auteur envoie.
-        assertEquals(HttpStatusCode.Forbidden, http.put(CheminsApi.morceau(cree.id, 1)) { bearerAuth(alex.jeton); setBody(morceaux[1]) }.status)
+        assertEquals(HttpStatusCode.Forbidden, http.put(CheminsApi.morceau(cree.id, 1)) { bearerAuth(myla.jeton); setBody(morceaux[1]) }.status)
         assertEquals(HttpStatusCode.OK, envoyer(1, morceaux[1]).status)
         assertTrue(http.post(CheminsApi.terminerMedia(cree.id)) { bearerAuth(yassine.jeton) }.body<EtatMedia>().termine)
 
-        val recu = (0 until 3).map { http.get(CheminsApi.morceau(cree.id, it)) { bearerAuth(alex.jeton) }.readRawBytes() }
+        val recu = (0 until 3).map { http.get(CheminsApi.morceau(cree.id, it)) { bearerAuth(myla.jeton) }.readRawBytes() }
         assertArrayEquals(media, recu.reduce { a, b -> a + b })
 
         // Pas de purge avant 30 jours après la réception par tous.
-        assertEquals(HttpStatusCode.NoContent, http.post(CheminsApi.mediaRecu(cree.id)) { bearerAuth(alex.jeton) }.status)
+        assertEquals(HttpStatusCode.NoContent, http.post(CheminsApi.mediaRecu(cree.id)) { bearerAuth(myla.jeton) }.status)
         horloge.avancer(Duration.ofDays(29))
         services.purger()
-        alex.authentifier()
-        assertEquals(HttpStatusCode.OK, http.get(CheminsApi.media(cree.id)) { bearerAuth(alex.jeton) }.status)
+        myla.authentifier()
+        assertEquals(HttpStatusCode.OK, http.get(CheminsApi.media(cree.id)) { bearerAuth(myla.jeton) }.status)
         horloge.avancer(Duration.ofDays(2))
         services.purger()
-        alex.authentifier()
-        assertEquals(HttpStatusCode.NotFound, http.get(CheminsApi.media(cree.id)) { bearerAuth(alex.jeton) }.status)
+        myla.authentifier()
+        assertEquals(HttpStatusCode.NotFound, http.get(CheminsApi.media(cree.id)) { bearerAuth(myla.jeton) }.status)
         assertEquals(0, services.medias.occupe())
     }
 
     @Test
     fun `media de note - identifiant choisi, garde au-dela de 30 jours, supprime par l'autre membre`() = serveur { http, services ->
-        val (yassine, alex) = couple(http)
+        val (yassine, myla) = couple(http)
         val id = "3f2b6c1e-8d4a-4f7e-9b1a-2c5d6e7f8a9b"
         val octets = octetsAleatoires(1000)
         val cree = http.post(CheminsApi.MEDIAS) { bearerAuth(yassine.jeton); json(CreationMedia(1000, persistant = true, id = id)) }.body<MediaCree>()
         assertEquals(id, cree.id)
         // Le même identifiant deux fois, ou un identifiant qui n'est pas un UUID : refusé.
-        assertEquals(HttpStatusCode.Conflict, http.post(CheminsApi.MEDIAS) { bearerAuth(alex.jeton); json(CreationMedia(10, persistant = true, id = id)) }.status)
-        assertEquals(HttpStatusCode.BadRequest, http.post(CheminsApi.MEDIAS) { bearerAuth(alex.jeton); json(CreationMedia(10, id = "../x")) }.status)
+        assertEquals(HttpStatusCode.Conflict, http.post(CheminsApi.MEDIAS) { bearerAuth(myla.jeton); json(CreationMedia(10, persistant = true, id = id)) }.status)
+        assertEquals(HttpStatusCode.BadRequest, http.post(CheminsApi.MEDIAS) { bearerAuth(myla.jeton); json(CreationMedia(10, id = "../x")) }.status)
         http.put(CheminsApi.morceau(id, 0)) { bearerAuth(yassine.jeton); setBody(octets) }
         http.post(CheminsApi.terminerMedia(id)) { bearerAuth(yassine.jeton) }
-        http.post(CheminsApi.mediaRecu(id)) { bearerAuth(alex.jeton) }
+        http.post(CheminsApi.mediaRecu(id)) { bearerAuth(myla.jeton) }
         horloge.avancer(Duration.ofDays(400))
         services.purger()
-        alex.authentifier()
+        myla.authentifier()
         yassine.authentifier()
-        assertArrayEquals(octets, http.get(CheminsApi.morceau(id, 0)) { bearerAuth(alex.jeton) }.readRawBytes())
+        assertArrayEquals(octets, http.get(CheminsApi.morceau(id, 0)) { bearerAuth(myla.jeton) }.readRawBytes())
         // Un média de message ne se supprime pas à la main.
         val message = http.post(CheminsApi.MEDIAS) { bearerAuth(yassine.jeton); json(CreationMedia(10)) }.body<MediaCree>()
-        assertEquals(HttpStatusCode.Forbidden, http.delete(CheminsApi.media(message.id)) { bearerAuth(alex.jeton) }.status)
-        assertEquals(HttpStatusCode.NoContent, http.delete(CheminsApi.media(id)) { bearerAuth(alex.jeton) }.status)
+        assertEquals(HttpStatusCode.Forbidden, http.delete(CheminsApi.media(message.id)) { bearerAuth(myla.jeton) }.status)
+        assertEquals(HttpStatusCode.NoContent, http.delete(CheminsApi.media(id)) { bearerAuth(myla.jeton) }.status)
         assertEquals(HttpStatusCode.NotFound, http.get(CheminsApi.media(id)) { bearerAuth(yassine.jeton) }.status)
     }
 
@@ -394,33 +394,33 @@ class ServeurTest {
 
     @Test
     fun `un message jamais releve est efface au bout de 30 jours`() = serveur { http, services ->
-        val (yassine, alex) = couple(http)
-        yassine.envoyer("m-1", alex.appareil to byteArrayOf(1))
+        val (yassine, myla) = couple(http)
+        yassine.envoyer("m-1", myla.appareil to byteArrayOf(1))
         horloge.avancer(Duration.ofDays(31))
         services.purger()
-        alex.authentifier()
-        assertTrue(alex.relever().messages.isEmpty())
+        myla.authentifier()
+        assertTrue(myla.relever().messages.isEmpty())
     }
 
     @Test
     fun `temps reel - annonce des nouveaux messages et ephemere relaye`() = serveur { http, services ->
-        val (yassine, alex) = couple(http)
+        val (yassine, myla) = couple(http)
         val nouveaux = CompletableDeferred<String>()
         val ephemere = CompletableDeferred<TrameTempsReel.Ephemere>()
         val pret = CompletableDeferred<Unit>()
 
         kotlinx.coroutines.coroutineScope {
-        val ecoute = launchEcoute(http, alex, pret, nouveaux, ephemere)
+        val ecoute = launchEcoute(http, myla, pret, nouveaux, ephemere)
         withTimeout(5_000) {
             pret.await()
-            while (!services.tempsReel.connecte(alex.appareil)) kotlinx.coroutines.delay(10)
+            while (!services.tempsReel.connecte(myla.appareil)) kotlinx.coroutines.delay(10)
         }
-        yassine.envoyer("m-1", alex.appareil to byteArrayOf(1))
+        yassine.envoyer("m-1", myla.appareil to byteArrayOf(1))
         assertTrue(withTimeout(5_000) { nouveaux.await() }.contains("nouveaux"))
         assertTrue("Connectée : pas de réveil", reveils.isEmpty())
 
         http.webSocket(CheminsApi.TEMPS_REEL, request = { bearerAuth(yassine.jeton) }) {
-            val trame = TrameTempsReel.Ephemere(alex.appareil, byteArrayOf(9, 9))
+            val trame = TrameTempsReel.Ephemere(myla.appareil, byteArrayOf(9, 9))
             send(Frame.Text(jsonCocooning.encodeToString(TrameTempsReel.serializer(), trame)))
             val recue = withTimeout(5_000) { ephemere.await() }
             assertEquals(yassine.appareil, recue.appareil)
@@ -432,20 +432,20 @@ class ServeurTest {
 
     @Test
     fun `alerte S O S - reveil meme quand la WebSocket est ouverte`() = serveur { http, services ->
-        val (yassine, alex) = couple(http)
-        val reveil = ReveilApi(TypeReveil.Fcm, "jeton-de-alex")
-        http.put(CheminsApi.REVEIL) { bearerAuth(alex.jeton); json(reveil) }
+        val (yassine, myla) = couple(http)
+        val reveil = ReveilApi(TypeReveil.Fcm, "jeton-de-myla")
+        http.put(CheminsApi.REVEIL) { bearerAuth(myla.jeton); json(reveil) }
         val nouveaux = CompletableDeferred<String>()
         val pret = CompletableDeferred<Unit>()
         kotlinx.coroutines.coroutineScope {
-            val ecoute = launchEcoute(http, alex, pret, nouveaux, CompletableDeferred())
+            val ecoute = launchEcoute(http, myla, pret, nouveaux, CompletableDeferred())
             withTimeout(5_000) {
                 pret.await()
-                while (!services.tempsReel.connecte(alex.appareil)) kotlinx.coroutines.delay(10)
+                while (!services.tempsReel.connecte(myla.appareil)) kotlinx.coroutines.delay(10)
             }
-            yassine.envoyer("texte", alex.appareil to byteArrayOf(1))
+            yassine.envoyer("texte", myla.appareil to byteArrayOf(1))
             assertTrue("Message ordinaire, connectée : pas de réveil", reveils.isEmpty())
-            yassine.envoyer("sos", alex.appareil to byteArrayOf(2), urgent = true)
+            yassine.envoyer("sos", myla.appareil to byteArrayOf(2), urgent = true)
             assertEquals(listOf(reveil), reveils.toList())
             ecoute.cancel()
         }
@@ -453,27 +453,27 @@ class ServeurTest {
 
     @Test
     fun `hors ligne, l'appareil est reveille sans aucun contenu`() = serveur { http, _ ->
-        val (yassine, alex) = couple(http)
-        val reveil = ReveilApi(TypeReveil.Ntfy, "sujet-aleatoire-de-alex")
-        assertEquals(HttpStatusCode.NoContent, http.put(CheminsApi.REVEIL) { bearerAuth(alex.jeton); json(reveil) }.status)
-        yassine.envoyer("m-1", alex.appareil to byteArrayOf(1))
+        val (yassine, myla) = couple(http)
+        val reveil = ReveilApi(TypeReveil.Ntfy, "sujet-aleatoire-de-myla")
+        assertEquals(HttpStatusCode.NoContent, http.put(CheminsApi.REVEIL) { bearerAuth(myla.jeton); json(reveil) }.status)
+        yassine.envoyer("m-1", myla.appareil to byteArrayOf(1))
         assertEquals(listOf(reveil), reveils.toList())
     }
 
     @Test
     fun `jeton FCM refuse par Google - oublie, puis signale a la releve jusqu'au jeton neuf`() = serveur { http, services ->
-        val (yassine, alex) = couple(http)
-        http.put(CheminsApi.REVEIL) { bearerAuth(alex.jeton); json(ReveilApi(TypeReveil.Fcm, "jeton-mort")) }
-        assertFalse(alex.relever().reveilPerime)
+        val (yassine, myla) = couple(http)
+        http.put(CheminsApi.REVEIL) { bearerAuth(myla.jeton); json(ReveilApi(TypeReveil.Fcm, "jeton-mort")) }
+        assertFalse(myla.relever().reveilPerime)
 
         services.espaces.oublierJetonFcm("jeton-mort")
-        yassine.envoyer("m-1", alex.appareil to byteArrayOf(1))
+        yassine.envoyer("m-1", myla.appareil to byteArrayOf(1))
         assertEquals("Cible vide : plus de réveil vers un jeton mort", listOf(ReveilApi(TypeReveil.Fcm, "")), reveils.toList())
-        assertTrue(alex.relever().reveilPerime)
+        assertTrue(myla.relever().reveilPerime)
         assertFalse("Seul l'appareil concerné", yassine.relever().reveilPerime)
 
-        http.put(CheminsApi.REVEIL) { bearerAuth(alex.jeton); json(ReveilApi(TypeReveil.Fcm, "jeton-neuf")) }
-        assertFalse(alex.relever().reveilPerime)
+        http.put(CheminsApi.REVEIL) { bearerAuth(myla.jeton); json(ReveilApi(TypeReveil.Fcm, "jeton-neuf")) }
+        assertFalse(myla.relever().reveilPerime)
     }
 
     private suspend fun ClientSimule.deposerNote(id: String, base: Long, contenu: ByteArray) =
@@ -488,22 +488,22 @@ class ServeurTest {
 
     @Test
     fun `notes - depot, releve depuis un numero, version depassee`() = serveur { http, _ ->
-        val (yassine, alex) = couple(http)
+        val (yassine, myla) = couple(http)
         val v1 = octetsAleatoires(200)
         val depot = yassine.deposerNote("note-1", 0, v1)
         assertEquals(HttpStatusCode.OK, depot.status)
         val seq1 = depot.body<NoteDeposee>().seq
 
-        val releve = alex.releverNotes()
+        val releve = myla.releverNotes()
         val recue = releve.notes.single()
         assertEquals("note-1", recue.id)
         assertArrayEquals(v1, recue.contenu)
         assertEquals(seq1, recue.seq)
-        assertTrue("Rien de neuf après le dernier numéro vu", alex.releverNotes(seq1).notes.isEmpty())
+        assertTrue("Rien de neuf après le dernier numéro vu", myla.releverNotes(seq1).notes.isEmpty())
 
-        // Alex écrit sur la version qu'elle a vue : accepté.
+        // Myla écrit sur la version qu'elle a vue : accepté.
         val v2 = octetsAleatoires(210)
-        val seq2 = alex.deposerNote("note-1", seq1, v2).body<NoteDeposee>().seq
+        val seq2 = myla.deposerNote("note-1", seq1, v2).body<NoteDeposee>().seq
         assertTrue(seq2 > seq1)
 
         // Yassine, resté sur la première version, est refusé et reçoit la version actuelle à fusionner.
@@ -515,19 +515,19 @@ class ServeurTest {
         assertEquals(seq2, erreur.note!!.seq)
 
         // Une note « nouvelle » qui existe déjà est aussi une version dépassée.
-        assertEquals(HttpStatusCode.Conflict, alex.deposerNote("note-1", 0, v1).status)
+        assertEquals(HttpStatusCode.Conflict, myla.deposerNote("note-1", 0, v1).status)
         assertEquals(listOf("note-1"), yassine.releverNotes(seq1).notes.map { it.id })
     }
 
     @Test
     fun `notes - par pages, cloisonnees par espace, taille et identifiant controles`() =
         serveur(ConfigServeur(inscriptionsParHeure = 1000, tailleMaxEnveloppe = 1024)) { http, _ ->
-            val (yassine, alex) = couple(http)
+            val (yassine, myla) = couple(http)
             repeat(5) { yassine.deposerNote("n$it", 0, octetsAleatoires(16)) }
-            val page = alex.releverNotes(limite = 3)
+            val page = myla.releverNotes(limite = 3)
             assertEquals(listOf("n0", "n1", "n2"), page.notes.map { it.id })
             assertTrue(page.suite)
-            assertEquals(listOf("n3", "n4"), alex.releverNotes(page.notes.last().seq).notes.map { it.id })
+            assertEquals(listOf("n3", "n4"), myla.releverNotes(page.notes.last().seq).notes.map { it.id })
 
             val voisin = ClientSimule(http, "voisin")
             voisin.creerEspace()
@@ -542,38 +542,38 @@ class ServeurTest {
 
     @Test
     fun `notes - l'autre telephone est prevenu ou reveille`() = serveur { http, _ ->
-        val (yassine, alex) = couple(http)
-        val reveil = ReveilApi(TypeReveil.Ntfy, "sujet-de-alex")
-        http.put(CheminsApi.REVEIL) { bearerAuth(alex.jeton); json(reveil) }
+        val (yassine, myla) = couple(http)
+        val reveil = ReveilApi(TypeReveil.Ntfy, "sujet-de-myla")
+        http.put(CheminsApi.REVEIL) { bearerAuth(myla.jeton); json(reveil) }
         yassine.deposerNote("courses", 0, octetsAleatoires(64))
         assertEquals(listOf(reveil), reveils.toList())
     }
 
     @Test
     fun `agenda - documents a part des notes, meme regles, autre telephone prevenu`() = serveur { http, _ ->
-        val (yassine, alex) = couple(http)
-        val reveil = ReveilApi(TypeReveil.Ntfy, "sujet-de-alex")
-        http.put(CheminsApi.REVEIL) { bearerAuth(alex.jeton); json(reveil) }
+        val (yassine, myla) = couple(http)
+        val reveil = ReveilApi(TypeReveil.Ntfy, "sujet-de-myla")
+        http.put(CheminsApi.REVEIL) { bearerAuth(myla.jeton); json(reveil) }
         yassine.deposerNote("note-1", 0, octetsAleatoires(16))
         val evenement = octetsAleatoires(80)
         val depot = http.put(CheminsApi.evenement("evt-1")) { bearerAuth(yassine.jeton); json(DepotNote(0, evenement)) }
         assertEquals(HttpStatusCode.OK, depot.status)
         assertEquals("Chaque table a ses numéros", 1L, depot.body<NoteDeposee>().seq)
 
-        val releve: ReleveNotes = http.get(CheminsApi.AGENDA) { bearerAuth(alex.jeton) }.body()
+        val releve: ReleveNotes = http.get(CheminsApi.AGENDA) { bearerAuth(myla.jeton) }.body()
         assertEquals(listOf("evt-1"), releve.notes.map { it.id })
         assertArrayEquals(evenement, releve.notes.single().contenu)
-        assertEquals("Les notes ne voient pas l'agenda", listOf("note-1"), alex.releverNotes().notes.map { it.id })
+        assertEquals("Les notes ne voient pas l'agenda", listOf("note-1"), myla.releverNotes().notes.map { it.id })
         assertEquals(
             HttpStatusCode.Conflict,
-            http.put(CheminsApi.evenement("evt-1")) { bearerAuth(alex.jeton); json(DepotNote(0, evenement)) }.status,
+            http.put(CheminsApi.evenement("evt-1")) { bearerAuth(myla.jeton); json(DepotNote(0, evenement)) }.status,
         )
         assertEquals(listOf(reveil, reveil), reveils.toList())
     }
 
     @Test
     fun `notes2 - format 2 a part de l'ancienne table, note convertie comptee une fois`() = serveur { http, _ ->
-        val (yassine, alex) = couple(http)
+        val (yassine, myla) = couple(http)
         yassine.deposerNote("note-1", 0, octetsAleatoires(16))
         val v2 = octetsAleatoires(40)
         val depot = http.put(CheminsApi.note2("note-1")) { bearerAuth(yassine.jeton); json(DepotNote(0, v2)) }
@@ -581,15 +581,15 @@ class ServeurTest {
         assertEquals("Chaque table a ses numéros", 1L, depot.body<NoteDeposee>().seq)
         http.put(CheminsApi.note2("cat-Courses")) { bearerAuth(yassine.jeton); json(DepotNote(0, octetsAleatoires(16))) }
 
-        val releve: ReleveNotes = http.get(CheminsApi.NOTES2) { bearerAuth(alex.jeton) }.body()
+        val releve: ReleveNotes = http.get(CheminsApi.NOTES2) { bearerAuth(myla.jeton) }.body()
         assertEquals(listOf("note-1", "cat-Courses"), releve.notes.map { it.id })
         assertArrayEquals(v2, releve.notes.first().contenu)
-        assertEquals("L'ancienne table ne voit pas le format 2", listOf("note-1"), alex.releverNotes().notes.map { it.id })
+        assertEquals("L'ancienne table ne voit pas le format 2", listOf("note-1"), myla.releverNotes().notes.map { it.id })
         assertEquals(
             HttpStatusCode.Conflict,
-            http.put(CheminsApi.note2("note-1")) { bearerAuth(alex.jeton); json(DepotNote(0, v2)) }.status,
+            http.put(CheminsApi.note2("note-1")) { bearerAuth(myla.jeton); json(DepotNote(0, v2)) }.status,
         )
-        val donnees: DonneesServeur = http.get(CheminsApi.MOI) { bearerAuth(alex.jeton) }.body()
+        val donnees: DonneesServeur = http.get(CheminsApi.MOI) { bearerAuth(myla.jeton) }.body()
         assertEquals("note-1 en double ne compte qu'une fois", 2, donnees.notesCommunes)
     }
 
@@ -644,16 +644,16 @@ class ServeurTest {
             val ferme = Services(services.config.copy(creationOuverte = false), services.base, horloge, Reveilleur { })
             val refus = runCatching { ferme.espaces.creerEspace(ClientSimule(http, "inconnu").cles.public.encoded, ByteArray(32)) }
             assertEquals("creation_fermee", (refus.exceptionOrNull() as ErreurServeur).code)
-            val alex = ClientSimule(http, "alex")
-            ferme.espaces.rejoindre(code, alex.cles.public.encoded, ByteArray(32))
+            val myla = ClientSimule(http, "myla")
+            ferme.espaces.rejoindre(code, myla.cles.public.encoded, ByteArray(32))
         }
     }
 
     @Test
     fun `un sujet ntfy qui n'est pas un simple nom est refuse`() = serveur { http, _ ->
-        val (_, alex) = couple(http)
+        val (_, myla) = couple(http)
         listOf("../v1/account", "sujet?x=1", "sujet/autre", "").forEach { cible ->
-            val reponse = http.put(CheminsApi.REVEIL) { bearerAuth(alex.jeton); json(ReveilApi(TypeReveil.Ntfy, cible)) }
+            val reponse = http.put(CheminsApi.REVEIL) { bearerAuth(myla.jeton); json(ReveilApi(TypeReveil.Ntfy, cible)) }
             assertEquals(cible, HttpStatusCode.BadRequest, reponse.status)
         }
     }
@@ -685,15 +685,15 @@ class ServeurTest {
     }
 }
 
-/** Alex écoute la WebSocket : elle signale quand elle est prête, puis chaque trame reçue. */
+/** Myla écoute la WebSocket : elle signale quand elle est prête, puis chaque trame reçue. */
 private fun kotlinx.coroutines.CoroutineScope.launchEcoute(
     http: HttpClient,
-    alex: ClientSimule,
+    myla: ClientSimule,
     pret: CompletableDeferred<Unit>,
     nouveaux: CompletableDeferred<String>,
     ephemere: CompletableDeferred<TrameTempsReel.Ephemere>,
 ) = launch {
-    http.webSocket(CheminsApi.TEMPS_REEL, request = { bearerAuth(alex.jeton) }) {
+    http.webSocket(CheminsApi.TEMPS_REEL, request = { bearerAuth(myla.jeton) }) {
         pret.complete(Unit)
         for (trame in incoming) {
             val texte = (trame as? Frame.Text)?.readText() ?: continue

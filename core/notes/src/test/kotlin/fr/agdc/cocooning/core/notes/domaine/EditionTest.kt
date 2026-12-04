@@ -59,12 +59,12 @@ class EditionTest {
 
     @Test
     fun `les styles suivent la frappe`() {
-        val gras = TexteRiche("Bonjour Alex", listOf(Style(8, 12, GenreStyle.GRAS)))
-        assertEquals(listOf(Style(10, 14, GenreStyle.GRAS)), gras.apresFrappe("Ô Bonjour Alex").styles)
-        assertEquals("taper au bout prolonge", listOf(Style(8, 13, GenreStyle.GRAS)), gras.apresFrappe("Bonjour Alex!").styles)
+        val gras = TexteRiche("Bonjour Myla", listOf(Style(8, 12, GenreStyle.GRAS)))
+        assertEquals(listOf(Style(10, 14, GenreStyle.GRAS)), gras.apresFrappe("Ô Bonjour Myla").styles)
+        assertEquals("taper au bout prolonge", listOf(Style(8, 13, GenreStyle.GRAS)), gras.apresFrappe("Bonjour Myla!").styles)
         assertEquals(listOf(Style(8, 10, GenreStyle.GRAS)), gras.apresFrappe("Bonjour My").styles)
         assertEquals(emptyList<Style>(), gras.apresFrappe("Bonjour ").styles)
-        assertEquals(listOf(Style(4, 8, GenreStyle.GRAS)), gras.apresFrappe("Bon Alex").styles)
+        assertEquals(listOf(Style(4, 8, GenreStyle.GRAS)), gras.apresFrappe("Bon Myla").styles)
         val debutGras = TexteRiche("Bonjour", listOf(Style(0, 3, GenreStyle.GRAS)))
         assertEquals("taper devant decale", listOf(Style(3, 6, GenreStyle.GRAS)), debutGras.apresFrappe("Oh Bonjour").styles)
     }

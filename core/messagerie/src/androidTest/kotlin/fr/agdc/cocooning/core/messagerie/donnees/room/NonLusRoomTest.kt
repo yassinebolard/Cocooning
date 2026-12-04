@@ -25,7 +25,7 @@ class NonLusRoomTest {
 
     private val contexte = InstrumentationRegistry.getInstrumentation().targetContext
     private val yassine = IdMembre("yassine")
-    private val alex = IdMembre("alex")
+    private val myla = IdMembre("myla")
     private val couple = IdConversation("couple")
     private val t0: Instant = Instant.parse("2026-11-29T08:00:00.123Z")
 
@@ -33,11 +33,11 @@ class NonLusRoomTest {
     fun compterEtMarquerLus() = runTest {
         val base = Room.inMemoryDatabaseBuilder(contexte, BaseMessagerie::class.java).build()
         val depot = MessagerieRepositoryLocal(SourceMessagesRoom(base), yassine, Clock.fixed(t0, ZoneOffset.UTC))
-        depot.recevoir(MessageEntrant(IdMessage("e1"), couple, alex, "Coucou", null, t0))
-        depot.recevoir(MessageEntrant(IdMessage("e2"), couple, alex, "Tu es là ?", null, t0))
-        depot.recevoir(MessageEntrant(IdMessage("e3"), couple, alex, "Oublie", null, t0))
-        depot.recevoirSuppression(IdMessage("e3"), alex)
-        depot.ecrire(couple, listOf(alex), "Oui")
+        depot.recevoir(MessageEntrant(IdMessage("e1"), couple, myla, "Coucou", null, t0))
+        depot.recevoir(MessageEntrant(IdMessage("e2"), couple, myla, "Tu es là ?", null, t0))
+        depot.recevoir(MessageEntrant(IdMessage("e3"), couple, myla, "Oublie", null, t0))
+        depot.recevoirSuppression(IdMessage("e3"), myla)
+        depot.ecrire(couple, listOf(myla), "Oui")
         assertEquals(mapOf(couple to 2), depot.nonLusParConversation().first())
 
         assertEquals(ResultatLecture.Fait(1), depot.marquerLus(listOf(IdMessage("e1"))))
@@ -73,7 +73,7 @@ class NonLusRoomTest {
             db.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)")
             db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6722c393c8afc933a80e30c420f54ec9')")
             db.execSQL(
-                "INSERT INTO messages VALUES ('ancien', 'couple', 'alex', 0, 'texte', 'Avant la mise à jour', NULL, " +
+                "INSERT INTO messages VALUES ('ancien', 'couple', 'myla', 0, 'texte', 'Avant la mise à jour', NULL, " +
                     "${t0.toEpochMilli()}, ${t0.toEpochMilli()}, 'Envoye', 0, 0)",
             )
             db.version = 1
@@ -83,7 +83,7 @@ class NonLusRoomTest {
         val depot = MessagerieRepositoryLocal(SourceMessagesRoom(base), yassine, Clock.fixed(t0, ZoneOffset.UTC))
         assertEquals(0, depot.nonLusTotal().first())
         assertEquals(t0, depot.conversation(couple).first().single().luLe)
-        depot.recevoir(MessageEntrant(IdMessage("nouveau"), couple, alex, "Après", null, t0))
+        depot.recevoir(MessageEntrant(IdMessage("nouveau"), couple, myla, "Après", null, t0))
         assertEquals(1, depot.nonLusTotal().first())
         base.close()
         contexte.deleteDatabase(nom)

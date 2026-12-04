@@ -64,7 +64,7 @@ class MoteurSignalTest {
         Telephone(AdresseAppareil(membre), stockage, horloge)
 
     private val yassine = telephone("yassine")
-    private val alex = telephone("alex")
+    private val myla = telephone("myla")
 
     private fun Telephone.ecrire(a: Telephone, texte: String) = moteur.chiffrer(a.adresse, texte.toByteArray())
 
@@ -73,218 +73,218 @@ class MoteurSignalTest {
 
     @Test
     fun `premier message, reponse, puis conversation`() {
-        assertEquals(ChangementIdentite.Nouvelle, yassine.moteur.ouvrirSession(alex.adresse, alex.paquet()))
+        assertEquals(ChangementIdentite.Nouvelle, yassine.moteur.ouvrirSession(myla.adresse, myla.paquet()))
 
-        val premier = yassine.ecrire(alex, "Bonsoir mon cœur")
+        val premier = yassine.ecrire(myla, "Bonsoir mon cœur")
         assertEquals(TypeEnveloppe.OuvertureSession, premier.type)
-        val dechiffre = alex.moteur.dechiffrer(yassine.adresse, premier)
+        val dechiffre = myla.moteur.dechiffrer(yassine.adresse, premier)
         assertEquals("Bonsoir mon cœur", String(dechiffre.clair))
         assertEquals(ChangementIdentite.Nouvelle, dechiffre.identite)
 
-        val reponse = alex.ecrire(yassine, "Coucou 😘")
+        val reponse = myla.ecrire(yassine, "Coucou 😘")
         assertEquals(TypeEnveloppe.Message, reponse.type)
-        assertEquals("Coucou 😘", yassine.lire(alex, reponse))
+        assertEquals("Coucou 😘", yassine.lire(myla, reponse))
 
         // Une fois la réponse reçue, Yassine n'envoie plus d'ouverture de session.
-        val suite = yassine.ecrire(alex, "Tu rentres quand ?")
+        val suite = yassine.ecrire(myla, "Tu rentres quand ?")
         assertEquals(TypeEnveloppe.Message, suite.type)
-        assertEquals("Tu rentres quand ?", alex.lire(yassine, suite))
+        assertEquals("Tu rentres quand ?", myla.lire(yassine, suite))
     }
 
     @Test
     fun `chaque message a sa propre cle`() {
-        yassine.moteur.ouvrirSession(alex.adresse, alex.paquet())
-        val a = yassine.ecrire(alex, "Même texte")
-        val b = yassine.ecrire(alex, "Même texte")
+        yassine.moteur.ouvrirSession(myla.adresse, myla.paquet())
+        val a = yassine.ecrire(myla, "Même texte")
+        val b = yassine.ecrire(myla, "Même texte")
         assertFalse(a.octets.contentEquals(b.octets))
     }
 
     @Test
     fun `les messages arrivent dans le desordre`() {
-        yassine.moteur.ouvrirSession(alex.adresse, alex.paquet())
-        alex.lire(yassine, yassine.ecrire(alex, "0"))
-        val messages = (1..5).map { yassine.ecrire(alex, "$it") }
-        assertEquals(listOf("4", "1", "5", "3", "2"), listOf(3, 0, 4, 2, 1).map { alex.lire(yassine, messages[it]) })
+        yassine.moteur.ouvrirSession(myla.adresse, myla.paquet())
+        myla.lire(yassine, yassine.ecrire(myla, "0"))
+        val messages = (1..5).map { yassine.ecrire(myla, "$it") }
+        assertEquals(listOf("4", "1", "5", "3", "2"), listOf(3, 0, 4, 2, 1).map { myla.lire(yassine, messages[it]) })
     }
 
     @Test
     fun `un message rejoue est signale comme double`() {
-        yassine.moteur.ouvrirSession(alex.adresse, alex.paquet())
-        alex.lire(yassine, yassine.ecrire(alex, "ouverture"))
-        yassine.lire(alex, alex.ecrire(yassine, "réponse"))
-        val trois = yassine.ecrire(alex, "trois")
+        yassine.moteur.ouvrirSession(myla.adresse, myla.paquet())
+        myla.lire(yassine, yassine.ecrire(myla, "ouverture"))
+        yassine.lire(myla, myla.ecrire(yassine, "réponse"))
+        val trois = yassine.ecrire(myla, "trois")
         assertEquals(TypeEnveloppe.Message, trois.type)
-        alex.lire(yassine, trois)
-        val erreur = assertThrows(ExceptionChiffrement::class.java) { alex.lire(yassine, trois) }
+        myla.lire(yassine, trois)
+        val erreur = assertThrows(ExceptionChiffrement::class.java) { myla.lire(yassine, trois) }
         assertEquals(Raison.MessageEnDouble, erreur.raison)
     }
 
     @Test
     fun `une ouverture de session rejouee sans pre-cle unique est refusee`() {
-        yassine.moteur.ouvrirSession(alex.adresse, alex.paquet(avecUnique = false))
-        val ouverture = yassine.ecrire(alex, "Bonsoir")
-        alex.lire(yassine, ouverture)
-        val erreur = assertThrows(ExceptionChiffrement::class.java) { alex.lire(yassine, ouverture) }
+        yassine.moteur.ouvrirSession(myla.adresse, myla.paquet(avecUnique = false))
+        val ouverture = yassine.ecrire(myla, "Bonsoir")
+        myla.lire(yassine, ouverture)
+        val erreur = assertThrows(ExceptionChiffrement::class.java) { myla.lire(yassine, ouverture) }
         assertEquals(Raison.MessageEnDouble, erreur.raison)
     }
 
     @Test
     fun `un message falsifie est refuse et ne casse pas la session`() {
-        yassine.moteur.ouvrirSession(alex.adresse, alex.paquet())
-        alex.lire(yassine, yassine.ecrire(alex, "ouverture"))
-        yassine.lire(alex, alex.ecrire(yassine, "réponse"))
-        val vrai = yassine.ecrire(alex, "Rendez-vous à 20 h")
+        yassine.moteur.ouvrirSession(myla.adresse, myla.paquet())
+        myla.lire(yassine, yassine.ecrire(myla, "ouverture"))
+        yassine.lire(myla, myla.ecrire(yassine, "réponse"))
+        val vrai = yassine.ecrire(myla, "Rendez-vous à 20 h")
         assertEquals(TypeEnveloppe.Message, vrai.type)
         // Un octet changé dans le texte chiffré (avant le code d'authentification de 8 octets).
         val faux = vrai.octets.copyOf().also { it[it.size - 20] = (it[it.size - 20] + 1).toByte() }
         val erreur = assertThrows(ExceptionChiffrement::class.java) {
-            alex.moteur.dechiffrer(yassine.adresse, EnveloppeChiffree(vrai.type, faux))
+            myla.moteur.dechiffrer(yassine.adresse, EnveloppeChiffree(vrai.type, faux))
         }
         assertEquals(Raison.MessageInvalide, erreur.raison)
-        assertEquals("Rendez-vous à 20 h", alex.lire(yassine, vrai))
+        assertEquals("Rendez-vous à 20 h", myla.lire(yassine, vrai))
     }
 
     @Test
     fun `un message pour un autre telephone ne se dechiffre pas`() {
         val leo = telephone("leo")
-        yassine.moteur.ouvrirSession(alex.adresse, alex.paquet())
-        val pourAlex = yassine.ecrire(alex, "Secret")
-        assertThrows(ExceptionChiffrement::class.java) { leo.moteur.dechiffrer(yassine.adresse, pourAlex) }
+        yassine.moteur.ouvrirSession(myla.adresse, myla.paquet())
+        val pourMyla = yassine.ecrire(myla, "Secret")
+        assertThrows(ExceptionChiffrement::class.java) { leo.moteur.dechiffrer(yassine.adresse, pourMyla) }
     }
 
     @Test
     fun `chiffrer sans session est refuse`() {
-        val erreur = assertThrows(ExceptionChiffrement::class.java) { yassine.ecrire(alex, "Allô ?") }
+        val erreur = assertThrows(ExceptionChiffrement::class.java) { yassine.ecrire(myla, "Allô ?") }
         assertEquals(Raison.PasDeSession, erreur.raison)
-        assertFalse(yassine.moteur.aUneSession(alex.adresse))
+        assertFalse(yassine.moteur.aUneSession(myla.adresse))
     }
 
     @Test
     fun `un paquet mal signe est refuse`() {
-        val vrai = alex.paquet()
+        val vrai = myla.paquet()
         val signature = vrai.preCleSignee.signature!!.copyOf().also { it[0] = (it[0] + 1).toByte() }
         val faux = PaquetDestinataire(
             vrai.idEnregistrement, vrai.appareil, vrai.identite,
             PreClePublique(vrai.preCleSignee.id, vrai.preCleSignee.cle, signature),
             vrai.preCleKyber, vrai.preCleUnique,
         )
-        val erreur = assertThrows(ExceptionChiffrement::class.java) { yassine.moteur.ouvrirSession(alex.adresse, faux) }
+        val erreur = assertThrows(ExceptionChiffrement::class.java) { yassine.moteur.ouvrirSession(myla.adresse, faux) }
         assertEquals(Raison.PaquetInvalide, erreur.raison)
-        assertFalse(yassine.moteur.aUneSession(alex.adresse))
+        assertFalse(yassine.moteur.aUneSession(myla.adresse))
     }
 
     @Test
     fun `la taille chiffree ne trahit pas la longueur exacte du texte`() {
-        yassine.moteur.ouvrirSession(alex.adresse, alex.paquet())
-        alex.lire(yassine, yassine.ecrire(alex, "ouverture"))
-        alex.ecrire(yassine, "ok").let { yassine.lire(alex, it) }
-        val court = yassine.ecrire(alex, "Oui")
-        val long = yassine.ecrire(alex, "Oui, je passe prendre le pain en rentrant")
+        yassine.moteur.ouvrirSession(myla.adresse, myla.paquet())
+        myla.lire(yassine, yassine.ecrire(myla, "ouverture"))
+        myla.ecrire(yassine, "ok").let { yassine.lire(myla, it) }
+        val court = yassine.ecrire(myla, "Oui")
+        val long = yassine.ecrire(myla, "Oui, je passe prendre le pain en rentrant")
         assertEquals(court.octets.size, long.octets.size)
     }
 
     @Test
-    fun `nouveau telephone de Alex - identite changee et code de securite different`() {
-        yassine.moteur.ouvrirSession(alex.adresse, alex.paquet())
-        alex.lire(yassine, yassine.ecrire(alex, "Avant"))
-        val codeAvant = yassine.moteur.codeSecurite("yassine", "alex", alex.moteur.identitePublique())
+    fun `nouveau telephone de Myla - identite changee et code de securite different`() {
+        yassine.moteur.ouvrirSession(myla.adresse, myla.paquet())
+        myla.lire(yassine, yassine.ecrire(myla, "Avant"))
+        val codeAvant = yassine.moteur.codeSecurite("yassine", "myla", myla.moteur.identitePublique())
 
         // Restauration sur un nouveau téléphone : nouvelle identité (la sauvegarde n'a pas les clés).
-        val nouveau = telephone("alex")
+        val nouveau = telephone("myla")
         assertEquals(ChangementIdentite.Changee, yassine.moteur.ouvrirSession(nouveau.adresse, nouveau.paquet()))
         assertEquals("Après", nouveau.lire(yassine, yassine.ecrire(nouveau, "Après")))
-        val codeApres = yassine.moteur.codeSecurite("yassine", "alex", nouveau.moteur.identitePublique())
+        val codeApres = yassine.moteur.codeSecurite("yassine", "myla", nouveau.moteur.identitePublique())
         assertNotEquals(codeAvant.chiffres, codeApres.chiffres)
     }
 
     @Test
     fun `l'autre cote voit aussi le changement d'identite au premier message`() {
-        yassine.moteur.ouvrirSession(alex.adresse, alex.paquet())
-        alex.lire(yassine, yassine.ecrire(alex, "Avant"))
+        yassine.moteur.ouvrirSession(myla.adresse, myla.paquet())
+        myla.lire(yassine, yassine.ecrire(myla, "Avant"))
         val nouveauYassine = telephone("yassine")
-        nouveauYassine.moteur.ouvrirSession(alex.adresse, alex.paquet())
-        val message = alex.moteur.dechiffrer(yassine.adresse, nouveauYassine.ecrire(alex, "C'est mon nouveau téléphone"))
+        nouveauYassine.moteur.ouvrirSession(myla.adresse, myla.paquet())
+        val message = myla.moteur.dechiffrer(yassine.adresse, nouveauYassine.ecrire(myla, "C'est mon nouveau téléphone"))
         assertEquals(ChangementIdentite.Changee, message.identite)
         assertEquals("C'est mon nouveau téléphone", String(message.clair))
     }
 
     @Test
     fun `une ouverture falsifiee ne remplace pas l'identite retenue`() {
-        yassine.moteur.ouvrirSession(alex.adresse, alex.paquet())
-        alex.lire(yassine, yassine.ecrire(alex, "Avant"))
-        val identiteRetenue = alex.stockage.identiteDistante("yassine", 1)!!
+        yassine.moteur.ouvrirSession(myla.adresse, myla.paquet())
+        myla.lire(yassine, yassine.ecrire(myla, "Avant"))
+        val identiteRetenue = myla.stockage.identiteDistante("yassine", 1)!!
 
         val imposteur = telephone("imposteur")
-        imposteur.moteur.ouvrirSession(alex.adresse, alex.paquet())
-        val ouverture = imposteur.ecrire(alex, "Je suis Yassine")
+        imposteur.moteur.ouvrirSession(myla.adresse, myla.paquet())
+        val ouverture = imposteur.ecrire(myla, "Je suis Yassine")
         val abime = ouverture.octets.copyOf().also { it[it.size - 3] = (it[it.size - 3] + 1).toByte() }
         assertThrows(ExceptionChiffrement::class.java) {
-            alex.moteur.dechiffrer(yassine.adresse, EnveloppeChiffree(ouverture.type, abime))
+            myla.moteur.dechiffrer(yassine.adresse, EnveloppeChiffree(ouverture.type, abime))
         }
-        assertArrayEquals(identiteRetenue, alex.stockage.identiteDistante("yassine", 1))
+        assertArrayEquals(identiteRetenue, myla.stockage.identiteDistante("yassine", 1))
     }
 
     @Test
     fun `code de securite identique des deux cotes et QR croise`() {
-        val chezYassine = yassine.moteur.codeSecurite("yassine", "alex", alex.moteur.identitePublique())
-        val chezAlex = alex.moteur.codeSecurite("alex", "yassine", yassine.moteur.identitePublique())
-        assertEquals(chezYassine.chiffres, chezAlex.chiffres)
+        val chezYassine = yassine.moteur.codeSecurite("yassine", "myla", myla.moteur.identitePublique())
+        val chezMyla = myla.moteur.codeSecurite("myla", "yassine", yassine.moteur.identitePublique())
+        assertEquals(chezYassine.chiffres, chezMyla.chiffres)
         assertTrue(Regex("(\\d{5} ){11}\\d{5}").matches(chezYassine.chiffres))
-        assertTrue(yassine.moteur.qrCorrespond("yassine", "alex", alex.moteur.identitePublique(), chezAlex.qr))
-        val autre = telephone("alex")
-        assertFalse(yassine.moteur.qrCorrespond("yassine", "alex", autre.moteur.identitePublique(), chezAlex.qr))
-        assertFalse(yassine.moteur.qrCorrespond("yassine", "alex", alex.moteur.identitePublique(), byteArrayOf(1, 2, 3)))
+        assertTrue(yassine.moteur.qrCorrespond("yassine", "myla", myla.moteur.identitePublique(), chezMyla.qr))
+        val autre = telephone("myla")
+        assertFalse(yassine.moteur.qrCorrespond("yassine", "myla", autre.moteur.identitePublique(), chezMyla.qr))
+        assertFalse(yassine.moteur.qrCorrespond("yassine", "myla", myla.moteur.identitePublique(), byteArrayOf(1, 2, 3)))
     }
 
     @Test
     fun `les pre-cles uniques se consomment et se rechargent sous le seuil`() {
-        val premiere = alex.publications.single()
+        val premiere = myla.publications.single()
         assertEquals(MoteurSignal.PRE_CLES_PAR_LOT, premiere.preClesUniques.size)
-        assertNull("Rien de neuf à publier", alex.moteur.clesAPublier())
+        assertNull("Rien de neuf à publier", myla.moteur.clesAPublier())
 
         // 81 ouvertures de session consomment 81 pré-clés : il en reste 19, sous le seuil de 20.
         repeat(81) { i ->
             val ami = telephone("ami$i")
-            ami.moteur.ouvrirSession(alex.adresse, alex.paquet())
-            alex.lire(ami, ami.ecrire(alex, "Salut"))
+            ami.moteur.ouvrirSession(myla.adresse, myla.paquet())
+            myla.lire(ami, ami.ecrire(myla, "Salut"))
         }
-        val recharge = alex.moteur.clesAPublier()
+        val recharge = myla.moteur.clesAPublier()
         assertNotNull(recharge)
         assertEquals(81, recharge!!.preClesUniques.size)
         val dejaPubliees = premiere.preClesUniques.map { it.id }.toSet()
         assertTrue(recharge.preClesUniques.none { it.id in dejaPubliees })
         // Pas de renouvellement de la pré-clé signée pour autant.
         assertEquals(premiere.preCleSignee.id, recharge.preCleSignee.id)
-        assertNull(alex.moteur.clesAPublier())
+        assertNull(myla.moteur.clesAPublier())
     }
 
     @Test
     fun `pre-cle signee renouvelee apres 7 jours, anciennes gardees pour les messages en route`() {
-        yassine.moteur.ouvrirSession(alex.adresse, alex.paquet())
-        val enRoute = yassine.ecrire(alex, "Écrit avant le renouvellement")
-        val avant = alex.publications.last().preCleSignee.id
+        yassine.moteur.ouvrirSession(myla.adresse, myla.paquet())
+        val enRoute = yassine.ecrire(myla, "Écrit avant le renouvellement")
+        val avant = myla.publications.last().preCleSignee.id
 
         horloge.instant = horloge.instant.plus(Duration.ofDays(6))
-        assertNull(alex.moteur.clesAPublier())
+        assertNull(myla.moteur.clesAPublier())
         horloge.instant = horloge.instant.plus(Duration.ofDays(1))
-        val apres = alex.moteur.clesAPublier()!!
+        val apres = myla.moteur.clesAPublier()!!
         assertNotEquals(avant, apres.preCleSignee.id)
-        assertNotEquals(alex.publications.last().preCleKyber.id, apres.preCleKyber.id)
+        assertNotEquals(myla.publications.last().preCleKyber.id, apres.preCleKyber.id)
         assertTrue(apres.preClesUniques.isEmpty())
 
-        assertEquals("Écrit avant le renouvellement", alex.lire(yassine, enRoute))
+        assertEquals("Écrit avant le renouvellement", myla.lire(yassine, enRoute))
     }
 
     @Test
     fun `l'etat survit a la recreation du moteur sur le meme stockage`() {
-        yassine.moteur.ouvrirSession(alex.adresse, alex.paquet())
-        alex.lire(yassine, yassine.ecrire(alex, "Avant redémarrage"))
-        val identite = alex.moteur.identitePublique()
+        yassine.moteur.ouvrirSession(myla.adresse, myla.paquet())
+        myla.lire(yassine, yassine.ecrire(myla, "Avant redémarrage"))
+        val identite = myla.moteur.identitePublique()
 
-        val relance = MoteurSignal(alex.stockage, horloge = horloge)
+        val relance = MoteurSignal(myla.stockage, horloge = horloge)
         assertFalse(relance.initialiser())
         assertArrayEquals(identite, relance.identitePublique())
-        assertEquals("Après redémarrage", String(relance.dechiffrer(yassine.adresse, yassine.ecrire(alex, "Après redémarrage")).clair))
+        assertEquals("Après redémarrage", String(relance.dechiffrer(yassine.adresse, yassine.ecrire(myla, "Après redémarrage")).clair))
     }
 
     @Test

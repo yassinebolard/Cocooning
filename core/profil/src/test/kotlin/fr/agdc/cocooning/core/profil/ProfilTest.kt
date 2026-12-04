@@ -15,9 +15,9 @@ class ProfilTest {
 
     @Test
     fun `prenom normalise et borne (EF-ONB-02)`() {
-        assertEquals("Alex", Prenom.normaliser("  Alex "))
+        assertEquals("Myla", Prenom.normaliser("  Myla "))
         assertEquals("Anne Marie", Prenom.normaliser("Anne   Marie"))
-        assertNull(Prenom.erreur("Alex"))
+        assertNull(Prenom.erreur("Myla"))
         assertEquals("Écris ton prénom", Prenom.erreur("   "))
         assertNull(Prenom.erreur("a".repeat(30)))
         assertEquals("Pas plus de 30 caractères", Prenom.erreur("a".repeat(31)))
@@ -40,16 +40,16 @@ class ProfilTest {
     @Test
     fun `resume de la notification`() {
         val envoi = EnvoiHumeur(listOf("besoin.calme", "humeur.fatigue"), le = 0)
-        assertEquals("Alex : fatiguée, besoin de calme", envoi.resume("Alex", Sexe.Femme))
+        assertEquals("Myla : fatiguée, besoin de calme", envoi.resume("Myla", Sexe.Femme))
         assertEquals("Yassine : fatigué, besoin de calme", envoi.resume("Yassine", Sexe.Homme))
         val avecTexte = EnvoiHumeur(listOf("humeur.joie"), "Bonne nouvelle au travail", le = 0)
-        assertEquals("Alex : joyeuse « Bonne nouvelle au travail »", avecTexte.resume("Alex", Sexe.Femme))
+        assertEquals("Myla : joyeuse « Bonne nouvelle au travail »", avecTexte.resume("Myla", Sexe.Femme))
     }
 
     @Test
     fun `un code inconnu est ignore`() {
         val envoi = EnvoiHumeur(listOf("humeur.futur", "besoin.calme"), le = 0)
-        assertEquals("Alex : besoin de calme", envoi.resume("Alex", Sexe.Femme))
+        assertEquals("Myla : besoin de calme", envoi.resume("Myla", Sexe.Femme))
     }
 
     @Test
@@ -66,33 +66,33 @@ class ProfilTest {
 
     @Test
     fun `onglet Cycle selon les compositions (EF-ONB-07 et 08)`() {
-        val alex = Profil("Alex", Sexe.Femme)
+        val myla = Profil("Myla", Sexe.Femme)
         val yassine = Profil("Yassine", Sexe.Homme)
         val lea = Profil("Léa", Sexe.Femme)
         val tom = Profil("Tom", Sexe.Homme)
 
-        assertEquals(ModeCycle.SuiviPersonnel, EcransCycle.mode(alex, mapOf("h" to yassine)))
-        assertEquals(ModeCycle.ResumesPartages(mapOf("f" to "Alex")), EcransCycle.mode(yassine, mapOf("f" to alex)))
-        assertEquals(ModeCycle.SuiviPersonnel, EcransCycle.mode(alex, mapOf("f2" to lea)))
+        assertEquals(ModeCycle.SuiviPersonnel, EcransCycle.mode(myla, mapOf("h" to yassine)))
+        assertEquals(ModeCycle.ResumesPartages(mapOf("f" to "Myla")), EcransCycle.mode(yassine, mapOf("f" to myla)))
+        assertEquals(ModeCycle.SuiviPersonnel, EcransCycle.mode(myla, mapOf("f2" to lea)))
         assertEquals(ModeCycle.Aucun, EcransCycle.mode(yassine, mapOf("h2" to tom)))
         assertFalse(EcransCycle.ongletVisible(EcransCycle.mode(yassine, mapOf("h2" to tom))))
         // Trois membres : le père voit les résumés des deux femmes, chacune garde son propre suivi.
         assertEquals(
-            ModeCycle.ResumesPartages(mapOf("f" to "Alex", "f2" to "Léa")),
-            EcransCycle.mode(yassine, mapOf("f" to alex, "f2" to lea)),
+            ModeCycle.ResumesPartages(mapOf("f" to "Myla", "f2" to "Léa")),
+            EcransCycle.mode(yassine, mapOf("f" to myla, "f2" to lea)),
         )
-        assertEquals(ModeCycle.SuiviPersonnel, EcransCycle.mode(lea, mapOf("f" to alex, "h" to yassine)))
+        assertEquals(ModeCycle.SuiviPersonnel, EcransCycle.mode(lea, mapOf("f" to myla, "h" to yassine)))
         // Homme seul, partenaire pas encore arrivée, ou profil pas encore choisi : pas d'onglet.
         assertEquals(ModeCycle.Aucun, EcransCycle.mode(yassine, emptyMap()))
-        assertEquals(ModeCycle.Aucun, EcransCycle.mode(null, mapOf("f" to alex)))
+        assertEquals(ModeCycle.Aucun, EcransCycle.mode(null, mapOf("f" to myla)))
     }
 
     @Test
     fun `changer de profil le fait repartir chez tout le monde`() = runTest {
-        val magasin = MagasinProfilsMemoire(EtatProfils(moi = Profil("Alex", Sexe.Femme), profilEnvoyeA = setOf("a1")))
-        magasin.choisirProfil(Profil("Alex", Sexe.Femme))
+        val magasin = MagasinProfilsMemoire(EtatProfils(moi = Profil("Myla", Sexe.Femme), profilEnvoyeA = setOf("a1")))
+        magasin.choisirProfil(Profil("Myla", Sexe.Femme))
         assertEquals(setOf("a1"), magasin.lire().profilEnvoyeA)
-        magasin.choisirProfil(Profil("Alexia", Sexe.Femme))
+        magasin.choisirProfil(Profil("Mylana", Sexe.Femme))
         assertTrue(magasin.lire().profilEnvoyeA.isEmpty())
     }
 

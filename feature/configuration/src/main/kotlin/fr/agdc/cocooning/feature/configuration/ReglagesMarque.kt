@@ -10,7 +10,7 @@ package fr.agdc.cocooning.feature.configuration
  * les Alarmes sont autorisées par défaut ; l'essai TEST en reste la preuve.
  * Android ne laisse pas l'appli les lire : l'utilisateur les coche lui-même, et l'essai TEST en
  * reste la seule preuve. Les chemins des menus viennent de la documentation publique et de
- * dontkillmyapp.com ; ceux d'OPPO sont à confirmer sur le téléphone de Alex (docs/prototype-sos.md).
+ * dontkillmyapp.com ; ceux d'OPPO sont à confirmer sur le téléphone de Myla (docs/prototype-sos.md).
  *
  * Tout ici est pur Kotlin, sans Android : la détection et le catalogue se testent sur la JVM.
  */

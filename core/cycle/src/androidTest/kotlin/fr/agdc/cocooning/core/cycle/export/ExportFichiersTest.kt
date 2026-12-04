@@ -56,7 +56,7 @@ class ExportFichiersTest {
                 glaire = if (!regles) Glaire.entries[i % 5] else null,
             )
         }
-        return ExportCycle.preparer(historique, journees, PeriodeExport.Tout, aujourdhui, aujourdhui.atTime(10, 0), prenom = "Alex")
+        return ExportCycle.preparer(historique, journees, PeriodeExport.Tout, aujourdhui, aujourdhui.atTime(10, 0), prenom = "Myla")
     }
 
     @Test

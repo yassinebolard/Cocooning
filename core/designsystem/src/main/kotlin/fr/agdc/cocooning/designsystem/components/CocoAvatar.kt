@@ -29,7 +29,7 @@ import fr.agdc.cocooning.designsystem.CocooningTheme
  * couleur. L'initiale suit la taille de l'avatar, pas la taille de police du téléphone : elle ne
  * déborde jamais du cercle à 200 %.
  *
- * @param description lu par TalkBack (« Photo de Alex ») ; nul si le prénom est déjà lu à côté.
+ * @param description lu par TalkBack (« Photo de Myla ») ; nul si le prénom est déjà lu à côté.
  */
 @Composable
 fun CocoAvatar(
@@ -75,7 +75,7 @@ private object LocalEchelle {
 private fun CocoAvatarPreview() {
     CocooningTheme {
         Row {
-            CocoAvatar(initiale = "M", couleur = Color(0xFF6B4FBB), taille = 64.dp, description = "Alex")
+            CocoAvatar(initiale = "M", couleur = Color(0xFF6B4FBB), taille = 64.dp, description = "Myla")
             CocoAvatar(initiale = "Y", couleur = Color(0xFF2F6CA8))
         }
     }

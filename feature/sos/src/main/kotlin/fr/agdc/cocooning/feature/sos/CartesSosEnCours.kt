@@ -148,7 +148,7 @@ private fun CartesSosPreview() {
         Column(Modifier.padding(Dimens.Space5), verticalArrangement = Arrangement.spacedBy(Dimens.Space3)) {
             CarteAlerteRecueEnCours(
                 AlerteRecueSos(id = "b", auteur = "m", test = false, declencheeLe = 0, recueLe = 0, sonne = true, vueLe = 1),
-                "Alex",
+                "Myla",
                 onOuvrir = {},
             )
             CarteMonAlerteEnCours(AlerteEmise(id = "a", test = false, declencheeLe = 0, envoyeeLe = 1, recueLe = 2), "Yassine", onOuvrir = {})

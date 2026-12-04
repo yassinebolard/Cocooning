@@ -25,7 +25,7 @@ import java.time.ZoneOffset
 class ModificationMessagesTest {
 
     private val yassine = IdMembre("yassine")
-    private val alex = IdMembre("alex")
+    private val myla = IdMembre("myla")
     private val couple = IdConversation("couple")
     private val t0: Instant = Instant.parse("2026-12-03T07:00:00Z")
 
@@ -43,7 +43,7 @@ class ModificationMessagesTest {
     private fun ResultatMessagerie.message(): Message = (this as ResultatMessagerie.Fait).message
 
     private suspend fun envoye(texte: String = "On mange à 20 h"): Message {
-        val m = depot.ecrire(couple, listOf(alex), texte).message()
+        val m = depot.ecrire(couple, listOf(myla), texte).message()
         depot.marquerEnvoye(m.id)
         return m
     }
@@ -81,7 +81,7 @@ class ModificationMessagesTest {
 
     @Test
     fun `un message pas encore parti change sans mention, et la modification suit au cas ou`() = runTest {
-        val m = depot.ecrire(couple, listOf(alex), "Brouillon").message()
+        val m = depot.ecrire(couple, listOf(myla), "Brouillon").message()
         val modifie = depot.modifier(m.id, "Texte final").message()
         assertNull(modifie.modifieLe)
         assertEquals(EtatEnvoi.EnAttente, modifie.etatEnvoi)
@@ -91,7 +91,7 @@ class ModificationMessagesTest {
 
     @Test
     fun `un message en echec change sans rien envoyer`() = runTest {
-        val m = depot.ecrire(couple, listOf(alex), "Raté").message()
+        val m = depot.ecrire(couple, listOf(myla), "Raté").message()
         depot.marquerEchec(m.id)
         assertNull(depot.modifier(m.id, "Réessayé").message().modifieLe)
         assertTrue(depot.operationsAEnvoyer().isEmpty())
@@ -104,7 +104,7 @@ class ModificationMessagesTest {
         assertEquals(ResultatMessagerie.Refuse(ErreurMessagerie.ModificationImpossible), depot.modifier(m.id, "Trop tard"))
 
         maintenant = t0
-        depot.recevoir(MessageEntrant(IdMessage("r"), couple, alex, "Bonjour", null, t0))
+        depot.recevoir(MessageEntrant(IdMessage("r"), couple, myla, "Bonjour", null, t0))
         assertEquals(ResultatMessagerie.Refuse(ErreurMessagerie.PasAuteur), depot.modifier(IdMessage("r"), "Pas à moi"))
 
         val s = envoye("À effacer")
@@ -124,12 +124,12 @@ class ModificationMessagesTest {
     // Chez le destinataire
 
     private suspend fun recu(texte: String = "Je rentre à 19 h") =
-        depot.recevoir(MessageEntrant(IdMessage("r"), couple, alex, texte, null, t0)).message()
+        depot.recevoir(MessageEntrant(IdMessage("r"), couple, myla, texte, null, t0)).message()
 
     @Test
     fun `une modification recue remplace le texte sans garder l'ancien`() = runTest {
         recu()
-        val apres = depot.recevoirModification(IdMessage("r"), alex, "Je rentre à 20 h", t0.plusSeconds(30)).message()
+        val apres = depot.recevoirModification(IdMessage("r"), myla, "Je rentre à 20 h", t0.plusSeconds(30)).message()
         assertEquals("Je rentre à 20 h", texte(apres))
         assertEquals(t0.plusSeconds(30), apres.modifieLe)
         // Rien dans la base ne contient plus l'ancien texte.
@@ -139,11 +139,11 @@ class ModificationMessagesTest {
     @Test
     fun `une modification plus ancienne ou identique ne change rien`() = runTest {
         recu()
-        depot.recevoirModification(IdMessage("r"), alex, "Version 3", t0.plusSeconds(60))
-        val apres = depot.recevoirModification(IdMessage("r"), alex, "Version 2", t0.plusSeconds(30)).message()
+        depot.recevoirModification(IdMessage("r"), myla, "Version 3", t0.plusSeconds(60))
+        val apres = depot.recevoirModification(IdMessage("r"), myla, "Version 2", t0.plusSeconds(30)).message()
         assertEquals("Version 3", texte(apres))
         // Rejouée : idempotente.
-        assertEquals(t0.plusSeconds(60), depot.recevoirModification(IdMessage("r"), alex, "Version 3", t0.plusSeconds(60)).message().modifieLe)
+        assertEquals(t0.plusSeconds(60), depot.recevoirModification(IdMessage("r"), myla, "Version 3", t0.plusSeconds(60)).message().modifieLe)
     }
 
     @Test
@@ -155,14 +155,14 @@ class ModificationMessagesTest {
         )
         assertEquals(
             ResultatMessagerie.Refuse(ErreurMessagerie.ModificationImpossible),
-            depot.recevoirModification(IdMessage("r"), alex, "Trop tard", t0.plus(Duration.ofHours(25))),
+            depot.recevoirModification(IdMessage("r"), myla, "Trop tard", t0.plus(Duration.ofHours(25))),
         )
         depot.supprimerPourMoi(IdMessage("r"))
-        depot.recevoirModification(IdMessage("r"), alex, "Secret", t0.plusSeconds(2))
+        depot.recevoirModification(IdMessage("r"), myla, "Secret", t0.plusSeconds(2))
         assertTrue(source.toutLeTexte().none { it.contains("Secret") })
         assertEquals(
             ResultatMessagerie.Refuse(ErreurMessagerie.MessageInconnu),
-            depot.recevoirModification(IdMessage("inconnu"), alex, "?", t0),
+            depot.recevoirModification(IdMessage("inconnu"), myla, "?", t0),
         )
     }
 
@@ -170,8 +170,8 @@ class ModificationMessagesTest {
     fun `la modification passe par le format chiffre et revient a l'identique`() = runTest {
         recu()
         val octets = FormatMessages.modification(IdMessage("op"), couple, IdMessage("r"), "Nouveau", t0.plusSeconds(5))
-        val evenement = FormatMessages.lire(octets, alex)
-        assertEquals(EvenementRecu.Modification(IdMessage("r"), alex, "Nouveau", t0.plusSeconds(5)), evenement)
+        val evenement = FormatMessages.lire(octets, myla)
+        assertEquals(EvenementRecu.Modification(IdMessage("r"), myla, "Nouveau", t0.plusSeconds(5)), evenement)
         depot.appliquer(evenement)
         assertEquals("Nouveau", texte(depot.conversation(couple).first().single()))
     }

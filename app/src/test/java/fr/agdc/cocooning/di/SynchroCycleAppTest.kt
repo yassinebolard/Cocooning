@@ -65,7 +65,7 @@ class SynchroCycleAppTest {
     }
 
     private val elle = EtatProfils(
-        moi = Profil("Alex", Sexe.Femme),
+        moi = Profil("Myla", Sexe.Femme),
         autres = mapOf("lui" to Profil("Hugo", Sexe.Homme), "amie" to Profil("Léa", Sexe.Femme)),
     )
 
@@ -136,7 +136,7 @@ class SynchroCycleAppTest {
         return synchro to magasin
     }
 
-    private val lui = EtatProfils(moi = Profil("Hugo", Sexe.Homme), autres = mapOf("elle" to Profil("Alex", Sexe.Femme)))
+    private val lui = EtatProfils(moi = Profil("Hugo", Sexe.Homme), autres = mapOf("elle" to Profil("Myla", Sexe.Femme)))
 
     private fun recu(resume: ContenuClair.ResumeCycle) = EvenementRecu.ResumeCycle(IdMembre("elle"), resume, Instant.EPOCH)
 
@@ -147,7 +147,7 @@ class SynchroCycleAppTest {
         synchro.recevoir(recu(ContenuClair.ResumeCycle(phase = ContenuClair.PhaseCycle.Luteale, conseil = true)))
         synchro.recevoir(recu(ContenuClair.ResumeCycle(phase = ContenuClair.PhaseCycle.Luteale, conseil = true)))
         assertEquals(1, notifications.size)
-        assertTrue((notifications.single() as NotificationCycle.Phase).texte.startsWith("Alex entre"))
+        assertTrue((notifications.single() as NotificationCycle.Phase).texte.startsWith("Myla entre"))
         assertEquals(PhasePartagee.Luteale, magasin.lire().resumesCycle["elle"]!!.phase)
     }
 
@@ -181,7 +181,7 @@ class SynchroCycleAppTest {
         assertEquals(ContenuClair.PhaseCycle.Menstruelle, envois.faits.last().second.phase)
         chezLui.recevoir(recu(envois.faits.last().second))
         assertEquals(PhasePartagee.Menstruelle, magasinLui.lire().resumesCycle["elle"]!!.phase)
-        assertTrue((notifications.single() as NotificationCycle.Phase).texte.startsWith("Les règles de Alex ont commencé"))
+        assertTrue((notifications.single() as NotificationCycle.Phase).texte.startsWith("Les règles de Myla ont commencé"))
     }
 
     @Test
@@ -200,7 +200,7 @@ class SynchroCycleAppTest {
         synchro.recevoir(recu(ContenuClair.ResumeCycle(phase = ContenuClair.PhaseCycle.Luteale, conseil = true)))
         assertTrue((notifications.single() as NotificationCycle.Phase).texte.startsWith("Ma puce entre"))
         // Le prénom reçu reste intact dans le magasin.
-        assertEquals("Alex", magasin.lire().autres.getValue("elle").prenom)
+        assertEquals("Myla", magasin.lire().autres.getValue("elle").prenom)
     }
 
     @Test
@@ -230,7 +230,7 @@ class SynchroCycleAppTest {
         synchro.synchroniser()
         val alertes = notifications.filterIsInstance<NotificationCycle.AvantRegles>()
         assertEquals(1, alertes.size)
-        assertEquals("Les règles de Alex sont attendues dans 2 à 5 jours.", alertes.single().texte)
+        assertEquals("Les règles de Myla sont attendues dans 2 à 5 jours.", alertes.single().texte)
     }
 
     /** Une horloge que le test avance. */

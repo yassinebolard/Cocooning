@@ -79,7 +79,7 @@ fun ligneAuteur(note: Note, nomAuteur: (String) -> String, aujourdhui: LocalDate
 
 private val jourMoisCourt = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
 
-/** « ✏️ toi · 10:42 », « ✏️ Alex · hier », « ✏️ Alex · 3 nov. » : la ligne d'auteur à l'écran. */
+/** « ✏️ toi · 10:42 », « ✏️ Myla · hier », « ✏️ Myla · 3 nov. » : la ligne d'auteur à l'écran. */
 fun ligneAuteurCourte(note: Note, nomAuteur: (String) -> String, aujourdhui: LocalDate, zone: ZoneId = ZoneId.systemDefault()): String {
     val moment = Instant.ofEpochMilli(note.modifieeLe).atZone(zone)
     val jour = moment.toLocalDate()

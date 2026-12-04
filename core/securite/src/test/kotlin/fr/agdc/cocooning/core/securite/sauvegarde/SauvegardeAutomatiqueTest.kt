@@ -12,14 +12,14 @@ import org.junit.Test
 class SauvegardeAutomatiqueTest {
 
     private val rapide = ParametresArgon2(memoireKio = 1024, iterations = 1, parallelisme = 1)
-    private val phrase = "Le chat de Alex dort sur le radiateur bleu"
+    private val phrase = "Le chat de Myla dort sur le radiateur bleu"
     private val contenu = ContenuSauvegarde(mapOf("cle/a.db" to "0123".toByteArray(), "base/a.db" to ByteArray(3000) { it.toByte() }))
 
     @Test
     fun unFichierScelleParLaCleDeriveeSOuvreAvecLaPhrase() {
         val cle = SauvegardeChiffree.deriverCle(phrase, rapide)
         val fichier = SauvegardeChiffree.scellerAvecCle(contenu, cle)
-        val relu = SauvegardeChiffree.ouvrir(fichier, "  le CHAT de alex dort sur le radiateur bleu ")
+        val relu = SauvegardeChiffree.ouvrir(fichier, "  le CHAT de myla dort sur le radiateur bleu ")
         assertArrayEquals(contenu["base/a.db"], relu["base/a.db"])
     }
 
@@ -34,7 +34,7 @@ class SauvegardeAutomatiqueTest {
     @Test(expected = EchecOuverture.PhraseIncorrecte::class)
     fun uneAutrePhraseNOuvrePasLeFichierQuotidien() {
         val fichier = SauvegardeChiffree.scellerAvecCle(contenu, SauvegardeChiffree.deriverCle(phrase, rapide))
-        SauvegardeChiffree.ouvrir(fichier, "Le chat de Alex dort sur le radiateur vert")
+        SauvegardeChiffree.ouvrir(fichier, "Le chat de Myla dort sur le radiateur vert")
     }
 
     @Test(expected = IllegalArgumentException::class)
@@ -57,8 +57,8 @@ class SauvegardeAutomatiqueTest {
     @Test
     fun leLocalisateurNeDependQueDeLaPhraseNormalisee() {
         val a = SauvegardeChiffree.localisateur(phrase, rapide)
-        val b = SauvegardeChiffree.localisateur("le chat de ALEX  dort sur le radiateur bleu", rapide)
-        val c = SauvegardeChiffree.localisateur("Le chat de Alex dort sur le radiateur vert", rapide)
+        val b = SauvegardeChiffree.localisateur("le chat de MYLA  dort sur le radiateur bleu", rapide)
+        val c = SauvegardeChiffree.localisateur("Le chat de Myla dort sur le radiateur vert", rapide)
         assertEquals(32, a.size)
         assertArrayEquals(a, b)
         assertFalse(a.contentEquals(c))

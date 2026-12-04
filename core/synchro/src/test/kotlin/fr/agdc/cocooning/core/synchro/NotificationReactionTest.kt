@@ -8,13 +8,13 @@ class NotificationReactionTest {
 
     @Test
     fun `texte comme sur Instagram`() {
-        assertEquals("Alex a réagi ❤️ à votre message", NotificationsSynchro.texteReaction("Alex", "❤️"))
+        assertEquals("Myla a réagi ❤️ à votre message", NotificationsSynchro.texteReaction("Myla", "❤️"))
     }
 
     @Test
     fun `une notification par message et par membre, hors des autres plages`() {
-        val id = NotificationsSynchro.idReaction("message-1" + "alex")
-        assertEquals(id, NotificationsSynchro.idReaction("message-1" + "alex"))
+        val id = NotificationsSynchro.idReaction("message-1" + "myla")
+        assertEquals(id, NotificationsSynchro.idReaction("message-1" + "myla"))
         assertTrue(id in 100_000 until 101_000)
     }
 }

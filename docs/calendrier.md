@@ -108,18 +108,18 @@ ou en cours dans les 30 jours, absente sinon.
 
 ## Essai à deux émulateurs (30/11/2026)
 
-Pixel_7 (Yassine) et Pixel_7_B (Alex), API 37, serveur local de la branche (port 8090) :
+Pixel_7 (Yassine) et Pixel_7_B (Myla), API 37, serveur local de la branche (port 8090) :
 
-- évènement créé chez Yassine, visible chez Alex avec « Nous deux » ; lieu modifié chez Alex,
+- évènement créé chez Yassine, visible chez Myla avec « Nous deux » ; lieu modifié chez Myla,
   reçu chez Yassine en 2,5 s environ (relevé d'écran compris) ;
-- évènement « Privé » : absent chez Alex et du serveur ; la table `agenda` du serveur ne
+- évènement « Privé » : absent chez Myla et du serveur ; la table `agenda` du serveur ne
   contient aucun texte en clair ;
-- « Pour qui : Moi » chez Yassine s'affiche « Yassine » chez Alex ;
+- « Pour qui : Moi » chez Yassine s'affiche « Yassine » chez Myla ;
 - copie : agenda « Cocooning » créé dans le Calendar Provider (accès lecture, 200), évènements
   privé compris, sans alarme ;
 - import : demande d'autorisation au moment de « Autoriser l'accès », agenda local « Travail »
   coché, son évènement affiché avec « Téléphone : Travail » et jamais envoyé ;
-- rappels « 10 min avant » à 13 h 50 : les deux chez Yassine, seulement « Nous deux » chez Alex ;
+- rappels « 10 min avant » à 13 h 50 : les deux chez Yassine, seulement « Nous deux » chez Myla ;
   alarme suivante posée pour le lendemain 9 h ;
 - carte Calendrier de l'accueil avec le prochain évènement, absente tant qu'il n'y en a pas.
 

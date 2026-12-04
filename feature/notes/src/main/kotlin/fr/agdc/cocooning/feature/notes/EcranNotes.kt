@@ -613,7 +613,7 @@ private fun EcranNotesPreview() {
         EcranNotes(
             etat = ListeNotesUiState.Pret(notesExemple, FiltresNotes(), notesExemple.size, listOf(Dossier("d", "Courses", CouleurNote.Sauge, 0.0))),
             actions = ActionsNotes(),
-            nomAuteur = { if (it == "moi") "toi" else "Alex" },
+            nomAuteur = { if (it == "moi") "toi" else "Myla" },
         )
     }
 }

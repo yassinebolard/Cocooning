@@ -519,7 +519,7 @@ private val ExempleEmise = AlerteEmise(
 private fun EcranAlerteEmisePreview() {
     CocooningTheme {
         EcranAlerteEmise(
-            emise = ExempleEmise, partenaire = "Alex", numeroConnu = false, maintenant = 65_000, annonce = null,
+            emise = ExempleEmise, partenaire = "Myla", numeroConnu = false, maintenant = 65_000, annonce = null,
             confirmerSansCode = false, onSms = {}, onAppeler112 = {}, onAppelerPartenaire = {}, onArreter = {},
             onConfirmerSansCode = {}, onAnnulerSansCode = {}, onFermer = {}, onRetour = {}, onPartagerEnDirect = {},
         )
@@ -532,7 +532,7 @@ private fun EcranAlerteEmisePreview() {
 private fun EcranAlerteEmiseEconomiePreview() {
     CocooningTheme(sombre = false) {
         EcranAlerteEmise(
-            emise = ExempleEmise.copy(test = true), partenaire = "Alex", numeroConnu = true, maintenant = 65_000, annonce = null,
+            emise = ExempleEmise.copy(test = true), partenaire = "Myla", numeroConnu = true, maintenant = 65_000, annonce = null,
             economie = true, confirmerSansCode = false, onSms = {}, onAppeler112 = {}, onAppelerPartenaire = {}, onArreter = {},
             onConfirmerSansCode = {}, onAnnulerSansCode = {}, onFermer = {}, onRetour = {},
         )
@@ -544,7 +544,7 @@ private fun EcranAlerteEmiseEconomiePreview() {
 private fun EcranAlerteEmiseVuePreview() {
     CocooningTheme {
         EcranAlerteEmise(
-            emise = ExempleEmise.copy(test = true, vueLe = 5_000), partenaire = "Alex", numeroConnu = true, maintenant = 20_000,
+            emise = ExempleEmise.copy(test = true, vueLe = 5_000), partenaire = "Myla", numeroConnu = true, maintenant = 20_000,
             annonce = null, confirmerSansCode = false, onSms = {}, onAppeler112 = {}, onAppelerPartenaire = {}, onArreter = {},
             onConfirmerSansCode = {}, onAnnulerSansCode = {}, onFermer = {}, onRetour = {},
         )

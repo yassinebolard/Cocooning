@@ -56,11 +56,11 @@ class CalendrierFeatureTest {
 
     @Test
     fun `pour qui, du point de vue de ce telephone`() {
-        val alex = Membre("m", "Alex")
-        assertEquals("Nous deux", libelleParticipants(listOf(Participants.TOUS), "y", alex))
-        assertEquals("Moi", libelleParticipants(listOf("y"), "y", alex))
-        assertEquals("Alex", libelleParticipants(listOf("m"), "y", alex))
-        assertNull(libelleParticipants(emptyList(), "y", alex))
+        val myla = Membre("m", "Myla")
+        assertEquals("Nous deux", libelleParticipants(listOf(Participants.TOUS), "y", myla))
+        assertEquals("Moi", libelleParticipants(listOf("y"), "y", myla))
+        assertEquals("Myla", libelleParticipants(listOf("m"), "y", myla))
+        assertNull(libelleParticipants(emptyList(), "y", myla))
     }
 
     @Test

@@ -94,7 +94,7 @@ ne doit jamais faire perdre l'alerte.
 
 - **Carte de l'accueil** (`CartesSosEnCours`, en tête de l'accueil, couleur `sos`). Émetteur : « Ton
   alerte S.O.S est en cours », avec les accusés ; la toucher rouvre `AlerteEmiseActivity`. Le bouton
-  « Alerte S.O.S en cours » qui remplace le S.O.S reste aussi. Partenaire : « S.O.S : Alex a besoin
+  « Alerte S.O.S en cours » qui remplace le S.O.S reste aussi. Partenaire : « S.O.S : Myla a besoin
   d'aide » tant que l'alerte reçue n'est ni finie ni close, même après « J'ai vu » ; la toucher
   rouvre `AlerteRecueActivity`.
 - **Faux arrêt** (choix A de Yassine du 30/11/2026) : l'accueil reste strictement normal, sans carte
@@ -183,7 +183,7 @@ l'émetteur (API 37 et 33) et chez le partenaire (API 33), toucher la carte rouv
 notification promue en tête du volet sur API 37, balayée puis remise aussitôt ; sur API 33,
 notification rouge sous la proposition de secours, en tête du volet, et Android d'origine ne la
 laisse pas balayer. Pas essayé : faux arrêt (impossible sans vraie alerte), balayage sur ColorOS
-(OPPO de Alex, Android 13) et One UI, pastille sur le S25+.
+(OPPO de Myla, Android 13) et One UI, pastille sur le S25+.
 
 Pas encore essayé : vrais téléphones (S25+, OPPO), silencieux et Ne pas déranger dans l'appli
 (la logique vient du prototype, essayé sur le S25+), voie ntfy, arrêt par empreinte ou code,

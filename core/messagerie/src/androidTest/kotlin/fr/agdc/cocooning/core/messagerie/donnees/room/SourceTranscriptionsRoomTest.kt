@@ -43,7 +43,7 @@ class SourceTranscriptionsRoomTest {
             Message(
                 id = it,
                 conversation = couple,
-                auteur = IdMembre("alex"),
+                auteur = IdMembre("myla"),
                 sortant = false,
                 contenu = ContenuMessage.Media(
                     PieceJointe(

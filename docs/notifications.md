@@ -54,7 +54,7 @@ messages, humeur, cycle, notes, rappels du calendrier et point du jour. Le S.O.S
 - Le téléphone masque lui-même le contenu sur l'écran verrouillé (« Masquer le contenu » de One UI,
   « contenu sensible » coupé ailleurs ; lu dans `lock_screen_allow_private_notifications`) :
   Cocooning publie la notification complète avec sa version neutre et Android s'occupe de tout,
-  appli fermée comprise. Déverrouillé, on voit « Alexia : le message ». C'est le mode fiable.
+  appli fermée comprise. Déverrouillé, on voit « Mylana : le message ». C'est le mode fiable.
 - Le téléphone montre tout (cas du S25+ de Yassine) : Cocooning publie lui-même la version neutre
   écran éteint ou verrouillé et la remplace au déverrouillage (`USER_PRESENT`, `SCREEN_ON`, et à
   chaque synchro par `rattraper`). Depuis Android 14, une appli en arrière-plan ne reçoit ces
@@ -73,7 +73,7 @@ Essai sur appareil : `NotificationsVerrouAppareilTest` (`:core:profil:connectedD
 ## Notes partagées (EF-NTF-04)
 
 Quand l'autre membre ajoute, modifie ou supprime une note, une seule notification les résume
-(« Alex a modifié « Courses » », « Alex a modifié 3 notes »). Elle est remplacée à chaque
+(« Myla a modifié « Courses » », « Myla a modifié 3 notes »). Elle est remplacée à chaque
 changement et ne sonne qu'à sa première apparition (`setOnlyAlertOnce`) : une note écrite à deux
 ne fait pas vibrer à chaque mot. Elle disparaît quand l'onglet Notes s'ouvre.
 

@@ -473,7 +473,7 @@ private fun EtapeFin(etat: ParcoursUi, actions: ActionsParcours, modifier: Modif
 @Composable
 private fun EtapeProfilPreview() {
     CocooningTheme {
-        EcranParcours(ParcoursUi(etape = EtapeParcours.Profil, prenomSaisi = "Alex", sexe = Sexe.Femme), ActionsParcours())
+        EcranParcours(ParcoursUi(etape = EtapeParcours.Profil, prenomSaisi = "Myla", sexe = Sexe.Femme), ActionsParcours())
     }
 }
 

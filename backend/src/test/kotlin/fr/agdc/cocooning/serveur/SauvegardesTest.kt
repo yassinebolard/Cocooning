@@ -66,12 +66,12 @@ class SauvegardesTest {
 
     private suspend fun couple(http: HttpClient): Pair<ClientSimule, ClientSimule> {
         val yassine = ClientSimule(http, "yassine")
-        val alex = ClientSimule(http, "alex")
+        val myla = ClientSimule(http, "myla")
         val invitation = yassine.creerEspace().invitation!!
-        assertEquals(HttpStatusCode.Created, alex.rejoindre(invitation.code).status)
+        assertEquals(HttpStatusCode.Created, myla.rejoindre(invitation.code).status)
         yassine.authentifier()
-        alex.authentifier()
-        return yassine to alex
+        myla.authentifier()
+        return yassine to myla
     }
 
     private fun localisateur(graine: Int) = ByteArray(32) { (it + graine).toByte() }
@@ -117,9 +117,9 @@ class SauvegardesTest {
 
     @Test
     fun `deux membres ne peuvent pas proteger leurs sauvegardes par la meme phrase`() = serveur { http, _ ->
-        val (yassine, alex) = couple(http)
+        val (yassine, myla) = couple(http)
         assertEquals(HttpStatusCode.OK, yassine.deposer(localisateur(1), byteArrayOf(1)).status)
-        val refus = alex.deposer(localisateur(1), byteArrayOf(2))
+        val refus = myla.deposer(localisateur(1), byteArrayOf(2))
         assertEquals(HttpStatusCode.Conflict, refus.status)
         assertEquals("phrase_deja_utilisee", refus.body<ErreurApi>().code)
         assertArrayEquals(byteArrayOf(1), http.recuperer(localisateur(1)).readRawBytes())
@@ -180,12 +180,12 @@ class SauvegardesTest {
 
     @Test
     fun `un transfert expire au bout de quinze minutes et seul son auteur en voit l'etat`() = serveur { http, services ->
-        val (yassine, alex) = couple(http)
+        val (yassine, myla) = couple(http)
         val transfert = http.post(CheminsApi.TRANSFERTS) {
             bearerAuth(yassine.jeton)
             setBody(byteArrayOf(1, 2))
         }.body<TransfertCree>()
-        assertEquals(HttpStatusCode.NotFound, http.get(CheminsApi.etatTransfert(transfert.id)) { bearerAuth(alex.jeton) }.status)
+        assertEquals(HttpStatusCode.NotFound, http.get(CheminsApi.etatTransfert(transfert.id)) { bearerAuth(myla.jeton) }.status)
         horloge.avancer(Duration.ofMinutes(16))
         yassine.authentifier()
         assertTrue(http.get(CheminsApi.etatTransfert(transfert.id)) { bearerAuth(yassine.jeton) }.body<EtatTransfert>().expire)

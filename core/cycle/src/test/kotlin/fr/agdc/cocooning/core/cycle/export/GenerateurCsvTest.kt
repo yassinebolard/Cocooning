@@ -74,8 +74,8 @@ class GenerateurCsvTest {
 
     @Test
     fun `humeur et prenom seulement sur demande`() {
-        val texte = csv(avecHumeur = true, prenom = "  Alex ")
-        assertTrue(texte.contains("\r\nPrénom;Alex\r\n"))
+        val texte = csv(avecHumeur = true, prenom = "  Myla ")
+        assertTrue(texte.contains("\r\nPrénom;Myla\r\n"))
         assertTrue(texte.contains(";Humeur\r\n"))
         assertTrue(texte.contains(";Très mal\r\n"))
         assertFalse(texte.contains("Triste"))

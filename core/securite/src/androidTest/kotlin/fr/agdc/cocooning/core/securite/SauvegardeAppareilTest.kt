@@ -33,7 +33,7 @@ class SauvegardeAppareilTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val nom = "essai_sauvegarde.db"
-    private val phrase = "Le chat de Alex dort sur le radiateur bleu"
+    private val phrase = "Le chat de Myla dort sur le radiateur bleu"
 
     @Before
     fun nettoyer() {
@@ -60,7 +60,7 @@ class SauvegardeAppareilTest {
         val prenom = stringPreferencesKey("prenom")
         var portee = CoroutineScope(Dispatchers.IO + SupervisorJob())
         var magasin = PreferencesChiffrees.ouvrir(context, "essai_sauvegarde", portee = portee)
-        magasin.edit { it[prenom] = "Alex" }
+        magasin.edit { it[prenom] = "Myla" }
 
         val aide = ouvrir()
         aide.writableDatabase.execSQL("INSERT INTO cycles (debut) VALUES (20000), (20028), (20057)")
@@ -86,15 +86,15 @@ class SauvegardeAppareilTest {
         magasin = PreferencesChiffrees.ouvrir(context, "essai_sauvegarde", portee = portee)
         val restauration = SauvegardeCocooning(context, mapOf(nom to { error("base fermée") }), mapOf("essai_sauvegarde" to magasin))
         try {
-            restauration.lire(fichier, "Le chat de Alex dort sur le radiateur vert")
+            restauration.lire(fichier, "Le chat de Myla dort sur le radiateur vert")
             fail("Une mauvaise phrase doit être refusée")
         } catch (attendu: EchecOuverture.PhraseIncorrecte) {
         }
         val t = System.nanoTime()
-        restauration.restaurer(restauration.lire(fichier, "  le chat de alex dort sur le radiateur BLEU"))
+        restauration.restaurer(restauration.lire(fichier, "  le chat de myla dort sur le radiateur BLEU"))
         Log.i("SauvegardeAppareilTest", "Restauration : ${(System.nanoTime() - t) / 1_000_000} ms")
 
-        assertEquals("Alex", magasin.data.first()[prenom])
+        assertEquals("Myla", magasin.data.first()[prenom])
         val relue = ouvrir()
         try {
             relue.readableDatabase.query("SELECT count(*), sum(debut) FROM cycles").use { c ->

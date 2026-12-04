@@ -20,7 +20,7 @@ import java.time.ZoneOffset
 
 class PiecesJointesTest {
     private val yassine = IdMembre("yassine")
-    private val alex = IdMembre("alex")
+    private val myla = IdMembre("myla")
     private val couple = IdConversation("couple")
     private val t0: Instant = Instant.parse("2026-11-30T19:00:00Z")
     private val source = SourceMessagesMemoire()
@@ -41,7 +41,7 @@ class PiecesJointesTest {
 
     @Test
     fun `un vocal ecrit attend d'etre depose puis s'encode avec l'identifiant serveur`() = runTest {
-        val message = (depot.ecrireMedia(couple, listOf(alex), piece()) as ResultatMessagerie.Fait).message
+        val message = (depot.ecrireMedia(couple, listOf(myla), piece()) as ResultatMessagerie.Fait).message
         assertEquals(listOf(message.id), depot.piecesDansEtat(EtatPieceJointe.ATeleverser).map { it.id })
         depot.modifierPiece(message.id, EtatPieceJointe.Prete, "blob-1")
         val depose = depot.aEnvoyer().single()
@@ -63,25 +63,25 @@ class PiecesJointesTest {
         val gros = piece(TypeMedia.Image, taille = 30_000_000)
         assertEquals(
             ResultatMessagerie.Refuse(ErreurMessagerie.MediaTropGros),
-            depot.ecrireMedia(couple, listOf(alex), gros),
+            depot.ecrireMedia(couple, listOf(myla), gros),
         )
         val vocalTropLong = piece(dureeMs = 20 * 60 * 1000L)
-        assertTrue(depot.ecrireMedia(couple, listOf(alex), vocalTropLong) is ResultatMessagerie.Refuse)
+        assertTrue(depot.ecrireMedia(couple, listOf(myla), vocalTropLong) is ResultatMessagerie.Refuse)
     }
 
     @Test
     fun `un media recu est range a telecharger, et sa suppression efface la piece`() = runTest {
         val evenement = FormatMessages.lire(
             FormatMessages.sortant(
-                (MessagerieRepositoryLocal(SourceMessagesMemoire(), alex, nouvelId = { IdMessage("x") })
+                (MessagerieRepositoryLocal(SourceMessagesMemoire(), myla, nouvelId = { IdMessage("x") })
                     .ecrireMedia(couple, listOf(yassine), piece()) as ResultatMessagerie.Fait).message
                     .let { it.copy(contenu = ContenuMessage.Media(piece().copy(EtatPieceJointe.Prete, "blob-2"))) },
             ),
-            alex,
+            myla,
         )
         depot.appliquer(evenement)
         val recu = depot.piecesDansEtat(EtatPieceJointe.ATelecharger).single()
-        assertEquals(alex, recu.auteur)
+        assertEquals(myla, recu.auteur)
         depot.supprimerPourMoi(recu.id)
         assertEquals(emptySet<String>(), depot.fichiersUtilises())
     }

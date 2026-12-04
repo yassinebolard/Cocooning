@@ -27,7 +27,7 @@ class NotificationsNotes {
 
     companion object {
         /**
-         * « Alex a ajouté « Courses » », « Alex a modifié 3 notes », ou « 3 notes modifiées » quand
+         * « Myla a ajouté « Courses » », « Myla a modifié 3 notes », ou « 3 notes modifiées » quand
          * plusieurs membres ont écrit. Une note sans titre devient « une note ».
          */
         fun texte(changements: Collection<ChangementNote>, prenom: (String) -> String): String? {

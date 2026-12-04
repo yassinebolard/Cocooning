@@ -13,7 +13,7 @@ import org.junit.Test
 import java.time.LocalDate
 
 class AccueilPartageCycleTest {
-    private val lui = EtatProfils(moi = Profil("Hugo", Sexe.Homme), autres = mapOf("elle" to Profil("Alex", Sexe.Femme)))
+    private val lui = EtatProfils(moi = Profil("Hugo", Sexe.Homme), autres = mapOf("elle" to Profil("Myla", Sexe.Femme)))
 
     private fun avec(resume: ResumeCycle) = lui.copy(resumesCycle = mapOf("elle" to resume))
 
@@ -25,7 +25,7 @@ class AccueilPartageCycleTest {
     @Test
     fun `phase partagee, carte de la phase`() {
         val carte = cartePartageCycle(avec(ResumeCycle(phase = PhasePartagee.Menstruelle)))!!
-        assertEquals("Alex", carte.prenom)
+        assertEquals("Myla", carte.prenom)
         assertEquals(PhaseCycle.Menstruelle, carte.phase)
         assertNull(carte.prochainesRegles)
     }

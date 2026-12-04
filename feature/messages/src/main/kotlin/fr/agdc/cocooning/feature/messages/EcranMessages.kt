@@ -795,7 +795,7 @@ private fun RepereNonLus(nombre: Int) {
 
 private val formatHeure = DateTimeFormatter.ofPattern("HH:mm")
 
-/** « Réactions : ❤️ de toi, 😂 de Alex », lu par TalkBack. */
+/** « Réactions : ❤️ de toi, 😂 de Myla », lu par TalkBack. */
 internal fun lectureReactions(message: Message, moi: fr.agdc.cocooning.core.messagerie.domaine.IdMembre?, prenomPartenaire: String): String =
     "Réactions : " + message.reactions.joinToString(", ") { "${it.emoji} de ${if (it.membre == moi) "toi" else prenomPartenaire}" }
 
@@ -855,7 +855,7 @@ private fun EcranMessagesPreview() {
         val nouveau = apercu("3", false, "Et du fromage aussi !", t.plusSeconds(120))
         EcranMessages(
             MessagesUiState.Conversation(messages = messages + nouveau, debutNonLus = nouveau.id, nombreNonLus = 1),
-            "Alex",
+            "Myla",
             ActionsMessages(),
         )
     }
@@ -864,7 +864,7 @@ private fun EcranMessagesPreview() {
 @CocoPreviews
 @Composable
 private fun InscriptionPreview() {
-    CocooningTheme { EcranMessages(MessagesUiState.Inscription(), "Alex", ActionsMessages()) }
+    CocooningTheme { EcranMessages(MessagesUiState.Inscription(), "Myla", ActionsMessages()) }
 }
 
 private fun apercu(id: String, sortant: Boolean, texte: String, le: Instant) = Message(

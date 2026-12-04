@@ -26,7 +26,7 @@ import java.time.ZoneOffset
 class MessagerieRepositoryLocalTest {
 
     private val yassine = IdMembre("yassine")
-    private val alex = IdMembre("alex")
+    private val myla = IdMembre("myla")
     private val couple = IdConversation("couple")
     private val t0: Instant = Instant.parse("2026-11-27T19:00:00.123456Z")
 
@@ -40,10 +40,10 @@ class MessagerieRepositoryLocalTest {
     )
 
     private suspend fun ecrire(texte: String = "Tu rentres à quelle heure ?", reponseA: IdMessage? = null) =
-        (depot.ecrire(couple, listOf(alex), texte, reponseA) as ResultatMessagerie.Fait).message
+        (depot.ecrire(couple, listOf(myla), texte, reponseA) as ResultatMessagerie.Fait).message
 
     private fun entrant(id: String = "entrant-1", texte: String = "Vers 19 h", reponseA: IdMessage? = null) =
-        MessageEntrant(IdMessage(id), couple, alex, texte, reponseA, t0.minusSeconds(30))
+        MessageEntrant(IdMessage(id), couple, myla, texte, reponseA, t0.minusSeconds(30))
 
     private suspend fun visibles() = depot.conversation(couple).first()
 
@@ -63,8 +63,8 @@ class MessagerieRepositoryLocalTest {
 
     @Test
     fun `je ne suis pas mon propre destinataire`() = runTest {
-        val message = (depot.ecrire(couple, listOf(alex, yassine, alex), "Test") as ResultatMessagerie.Fait).message
-        assertEquals(listOf(alex), message.accuses.map { it.destinataire })
+        val message = (depot.ecrire(couple, listOf(myla, yassine, myla), "Test") as ResultatMessagerie.Fait).message
+        assertEquals(listOf(myla), message.accuses.map { it.destinataire })
         assertEquals(
             ResultatMessagerie.Refuse(ErreurMessagerie.AucunDestinataire),
             depot.ecrire(couple, listOf(yassine), "Test"),
@@ -73,10 +73,10 @@ class MessagerieRepositoryLocalTest {
 
     @Test
     fun `un texte vide ou trop long n'est pas enregistre`() = runTest {
-        assertEquals(ResultatMessagerie.Refuse(ErreurMessagerie.TexteVide), depot.ecrire(couple, listOf(alex), "  \n "))
+        assertEquals(ResultatMessagerie.Refuse(ErreurMessagerie.TexteVide), depot.ecrire(couple, listOf(myla), "  \n "))
         assertEquals(
             ResultatMessagerie.Refuse(ErreurMessagerie.TexteTropLong(10_000)),
-            depot.ecrire(couple, listOf(alex), "a".repeat(10_001)),
+            depot.ecrire(couple, listOf(myla), "a".repeat(10_001)),
         )
         assertTrue(visibles().isEmpty())
     }
@@ -86,10 +86,10 @@ class MessagerieRepositoryLocalTest {
         val id = ecrire().id
         assertEquals(StatutMessage.Envoye, ReglesMessages.statut(depot.marquerEnvoye(id).message()))
         assertTrue(depot.aEnvoyer().isEmpty())
-        assertEquals(StatutMessage.Recu, ReglesMessages.statut(depot.appliquerAccuse(id, alex, TypeAccuse.Recu, t0).message()))
-        assertEquals(StatutMessage.Lu, ReglesMessages.statut(depot.appliquerAccuse(id, alex, TypeAccuse.Lu, t0).message()))
+        assertEquals(StatutMessage.Recu, ReglesMessages.statut(depot.appliquerAccuse(id, myla, TypeAccuse.Recu, t0).message()))
+        assertEquals(StatutMessage.Lu, ReglesMessages.statut(depot.appliquerAccuse(id, myla, TypeAccuse.Lu, t0).message()))
         // Un « reçu » rejoué après le « lu » ne fait pas reculer.
-        assertEquals(StatutMessage.Lu, ReglesMessages.statut(depot.appliquerAccuse(id, alex, TypeAccuse.Recu, t0).message()))
+        assertEquals(StatutMessage.Lu, ReglesMessages.statut(depot.appliquerAccuse(id, myla, TypeAccuse.Recu, t0).message()))
     }
 
     @Test
@@ -113,7 +113,7 @@ class MessagerieRepositoryLocalTest {
     @Test
     fun `un accuse prouve l'envoi meme si la reponse du serveur s'est perdue`() = runTest {
         val id = ecrire().id
-        val apres = depot.appliquerAccuse(id, alex, TypeAccuse.Recu, t0).message()
+        val apres = depot.appliquerAccuse(id, myla, TypeAccuse.Recu, t0).message()
         assertEquals(EtatEnvoi.Envoye, apres.etatEnvoi)
         assertEquals(StatutMessage.Recu, ReglesMessages.statut(apres))
         assertTrue(depot.aEnvoyer().isEmpty())
@@ -129,11 +129,11 @@ class MessagerieRepositoryLocalTest {
         val recu = depot.recevoir(entrant()).message().id
         assertEquals(
             ResultatMessagerie.Refuse(ErreurMessagerie.AccuseInattendu),
-            depot.appliquerAccuse(recu, alex, TypeAccuse.Lu, t0),
+            depot.appliquerAccuse(recu, myla, TypeAccuse.Lu, t0),
         )
         assertEquals(
             ResultatMessagerie.Refuse(ErreurMessagerie.MessageInconnu),
-            depot.appliquerAccuse(IdMessage("absent"), alex, TypeAccuse.Lu, t0),
+            depot.appliquerAccuse(IdMessage("absent"), myla, TypeAccuse.Lu, t0),
         )
     }
 
@@ -177,7 +177,7 @@ class MessagerieRepositoryLocalTest {
         assertEquals(cite, reponse.reponseA)
         assertEquals(
             ResultatMessagerie.Refuse(ErreurMessagerie.CitationImpossible),
-            depot.ecrire(couple, listOf(alex), "Hein ?", IdMessage("absent")),
+            depot.ecrire(couple, listOf(myla), "Hein ?", IdMessage("absent")),
         )
         // Un message reçu peut citer un message que je n'ai plus : il est gardé tel quel.
         val orphelin = depot.recevoir(entrant(id = "entrant-2", reponseA = IdMessage("efface"))).message()
@@ -190,7 +190,7 @@ class MessagerieRepositoryLocalTest {
         depot.supprimerPourTous(id)
         assertEquals(
             ResultatMessagerie.Refuse(ErreurMessagerie.CitationImpossible),
-            depot.ecrire(couple, listOf(alex), "Et ça ?", id),
+            depot.ecrire(couple, listOf(myla), "Et ça ?", id),
         )
     }
 
@@ -198,9 +198,9 @@ class MessagerieRepositoryLocalTest {
     fun `reactions des deux membres`() = runTest {
         val id = depot.recevoir(entrant()).message().id
         depot.reagir(id, "❤️")
-        val apres = depot.recevoirReaction(id, alex, "😂").message()
-        assertEquals(setOf(Reaction(yassine, "❤️"), Reaction(alex, "😂")), apres.reactions.toSet())
-        assertEquals(listOf(Reaction(alex, "😂")), depot.reagir(id, null).message().reactions)
+        val apres = depot.recevoirReaction(id, myla, "😂").message()
+        assertEquals(setOf(Reaction(yassine, "❤️"), Reaction(myla, "😂")), apres.reactions.toSet())
+        assertEquals(listOf(Reaction(myla, "😂")), depot.reagir(id, null).message().reactions)
         assertEquals(ResultatMessagerie.Refuse(ErreurMessagerie.ReactionInvalide), depot.reagir(id, "bravo"))
     }
 
@@ -210,7 +210,7 @@ class MessagerieRepositoryLocalTest {
         depot.supprimerPourTous(id)
         assertEquals(ResultatMessagerie.Refuse(ErreurMessagerie.DejaSupprime), depot.reagir(id, "👍"))
         // Venue du réseau, elle est ignorée sans erreur.
-        assertTrue(depot.recevoirReaction(id, alex, "👍").message().reactions.isEmpty())
+        assertTrue(depot.recevoirReaction(id, myla, "👍").message().reactions.isEmpty())
     }
 
     @Test
@@ -228,7 +228,7 @@ class MessagerieRepositoryLocalTest {
     }
 
     @Test
-    fun `je ne supprime pas pour les deux le message de Alex`() = runTest {
+    fun `je ne supprime pas pour les deux le message de Myla`() = runTest {
         val id = depot.recevoir(entrant()).message().id
         assertEquals(ResultatMessagerie.Refuse(ErreurMessagerie.PasAuteur), depot.supprimerPourTous(id))
     }
@@ -237,15 +237,15 @@ class MessagerieRepositoryLocalTest {
     fun `suppression demandee par l'auteur, idempotente`() = runTest {
         val id = depot.recevoir(entrant()).message().id
         assertEquals(ResultatMessagerie.Refuse(ErreurMessagerie.PasAuteur), depot.recevoirSuppression(id, yassine))
-        assertTrue(depot.recevoirSuppression(id, alex).message().supprimePourTous)
-        assertTrue(depot.recevoirSuppression(id, alex).message().supprimePourTous)
+        assertTrue(depot.recevoirSuppression(id, myla).message().supprimePourTous)
+        assertTrue(depot.recevoirSuppression(id, myla).message().supprimePourTous)
         assertNull(visibles().single().contenu)
     }
 
     @Test
     fun `une panne du stockage devient un echec sans exception`() = runTest {
         source.panne = IOException("disque plein")
-        val resultat = depot.ecrire(couple, listOf(alex), "Test")
+        val resultat = depot.ecrire(couple, listOf(myla), "Test")
         assertTrue(resultat is ResultatMessagerie.Echec)
         assertTrue(visibles().isEmpty())
     }
@@ -253,7 +253,7 @@ class MessagerieRepositoryLocalTest {
     @Test
     fun `seuls les messages de la conversation sont visibles`() = runTest {
         ecrire()
-        depot.ecrire(IdConversation("autre"), listOf(alex), "Ailleurs")
+        depot.ecrire(IdConversation("autre"), listOf(myla), "Ailleurs")
         assertEquals(1, visibles().size)
     }
 
@@ -263,7 +263,7 @@ class MessagerieRepositoryLocalTest {
         ecrire("Je pars du travail")
         depot.recevoir(entrant("e1"))
         depot.recevoir(entrant("e2", "Et le pain ?"))
-        depot.recevoir(MessageEntrant(IdMessage("ailleurs"), IdConversation("autre"), alex, "Hors couple", null, t0))
+        depot.recevoir(MessageEntrant(IdMessage("ailleurs"), IdConversation("autre"), myla, "Hors couple", null, t0))
         assertEquals(mapOf(couple to 2, IdConversation("autre") to 1), depot.nonLusParConversation().first())
         assertEquals(2, depot.nonLus(couple).first())
         assertEquals(3, depot.nonLusTotal().first())
@@ -282,7 +282,7 @@ class MessagerieRepositoryLocalTest {
     fun `un message supprime ne compte plus dans les non lus`() = runTest {
         depot.recevoir(entrant("e1"))
         depot.recevoir(entrant("e2"))
-        depot.recevoirSuppression(IdMessage("e1"), alex)
+        depot.recevoirSuppression(IdMessage("e1"), myla)
         depot.supprimerPourMoi(IdMessage("e2"))
         assertEquals(0, depot.nonLusTotal().first())
         assertEquals(emptyMap<IdConversation, Int>(), depot.nonLusParConversation().first())

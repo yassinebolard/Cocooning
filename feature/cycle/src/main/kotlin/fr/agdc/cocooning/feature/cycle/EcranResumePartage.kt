@@ -291,7 +291,7 @@ private fun ResumesRecusPreview() {
                 aujourdhui = aujourdhui,
                 resumes = listOf(
                     ResumeRecu(
-                        "Alex",
+                        "Myla",
                         ResumeCycle(
                             phase = PhasePartagee.Luteale,
                             conseil = true,
@@ -313,7 +313,7 @@ private fun ResumesRecusPreview() {
 private fun RienPartagePreview() {
     CocooningTheme {
         EcranResumesRecus(
-            etat = ResumesRecusUi(LocalDate.of(2026, 11, 29), listOf(ResumeRecu("Alex", null)), AlertesCycle()),
+            etat = ResumesRecusUi(LocalDate.of(2026, 11, 29), listOf(ResumeRecu("Myla", null)), AlertesCycle()),
             onPrevenirPhase = {},
             onDelai = {},
         )

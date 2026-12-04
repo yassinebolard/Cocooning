@@ -43,7 +43,7 @@ class AccueilViewModelTest {
         backgroundScope.launch { vm.etat.collect {} }
         advanceUntilIdle()
         val pret = vm.etat.value as AccueilUiState.Pret
-        assertEquals("Alex", pret.donnees.prenom)
+        assertEquals("Myla", pret.donnees.prenom)
         assertEquals(LocalDate.of(2026, 11, 27), pret.donnees.aujourdhui)
     }
 
@@ -118,8 +118,8 @@ class AccueilViewModelTest {
 
     @Test
     fun `chez monsieur, l'accueil montre ce qu'elle partage sans ouvrir de base`() = runTest {
-        val partage = ResumeCycle.Partage("Alex", PhaseCycle.Menstruelle)
-        val profil = MutableStateFlow(ProfilAccueil("Hugo", "Alex", suitSonCycle = false, partage = partage))
+        val partage = ResumeCycle.Partage("Myla", PhaseCycle.Menstruelle)
+        val profil = MutableStateFlow(ProfilAccueil("Hugo", "Myla", suitSonCycle = false, partage = partage))
         val depot = AccueilRepositoryLocal(
             fournirCycles = { error("Jamais de base du cycle chez un homme") },
             horloge = horloge,
@@ -135,11 +135,11 @@ class AccueilViewModelTest {
     @Test
     fun `textes de la carte chez monsieur`() {
         val plage = LocalDate.of(2026, 12, 3)..LocalDate.of(2026, 12, 6)
-        val phase = ResumeCycle.Partage("Alex", PhaseCycle.Menstruelle)
-        assertEquals("Alex, phase menstruelle", titrePartage(phase))
+        val phase = ResumeCycle.Partage("Myla", PhaseCycle.Menstruelle)
+        assertEquals("Myla, phase menstruelle", titrePartage(phase))
         assertEquals(null, textePartage(phase))
-        val regles = ResumeCycle.Partage("Alex", null, plage)
-        assertEquals("Alex", titrePartage(regles))
+        val regles = ResumeCycle.Partage("Myla", null, plage)
+        assertEquals("Myla", titrePartage(regles))
         assertEquals("Prochaines règles estimées entre le 3 et le 6 décembre", textePartage(regles))
         assertEquals("Règles attendues d'un jour à l'autre", textePartage(regles.copy(prochainesRegles = null, reglesImminentes = true)))
     }
@@ -154,10 +154,10 @@ class AccueilViewModelTest {
         assertEquals("fin à noter", pastilleCycle(base.copy(finOubliee = true), jour))
         assertEquals("attendues", pastilleCycle(base.copy(joursDeRetard = 2), jour))
         assertEquals("attendues", pastilleCycle(base, LocalDate.of(2026, 12, 4)))
-        val partage = ResumeCycle.Partage("Alex", null, plage)
+        val partage = ResumeCycle.Partage("Myla", null, plage)
         assertEquals("dans 4 à 7 j", pastillePartage(partage, jour))
         assertEquals("d'un jour à l'autre", pastillePartage(partage.copy(prochainesRegles = null, reglesImminentes = true), jour))
-        assertEquals(null, pastillePartage(ResumeCycle.Partage("Alex", PhaseCycle.Luteale), jour))
+        assertEquals(null, pastillePartage(ResumeCycle.Partage("Myla", PhaseCycle.Luteale), jour))
     }
 
     @Test

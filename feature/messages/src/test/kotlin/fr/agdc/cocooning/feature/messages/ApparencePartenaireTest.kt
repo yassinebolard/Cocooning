@@ -9,7 +9,7 @@ import org.junit.Test
 class ApparencePartenaireTest {
 
     private val moi = ApparenceMembre(prenom = "Yassine", couleur = 0xFF2F6CA8)
-    private val elle = ApparenceMembre(prenom = "Alex", couleur = 0xFF6B4FBB)
+    private val elle = ApparenceMembre(prenom = "Myla", couleur = 0xFF6B4FBB)
 
     @Test
     fun lePartenaireEstLeMembreQuiNEstPasMoi() {

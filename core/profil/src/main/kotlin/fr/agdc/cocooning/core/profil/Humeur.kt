@@ -70,7 +70,7 @@ data class EnvoiHumeur(
     fun actif(maintenant: Instant, zone: ZoneId): Boolean = maintenant.isBefore(expireLe(zone))
 
     /**
-     * Phrase de la notification et de la carte : « Alex : fatiguée, besoin de calme ». Les libellés
+     * Phrase de la notification et de la carte : « Myla : fatiguée, besoin de calme ». Les libellés
      * sont accordés au sexe de l'expéditeur ; le texte libre suit, entre guillemets.
      */
     fun resume(prenom: String, sexe: Sexe?): String {

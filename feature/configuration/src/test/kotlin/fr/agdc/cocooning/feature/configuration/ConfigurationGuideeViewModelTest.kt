@@ -49,11 +49,11 @@ class ConfigurationGuideeViewModelTest {
         }
     }
 
-    private val alex = Profil("Alex", Sexe.Femme)
+    private val myla = Profil("Myla", Sexe.Femme)
     private val yassine = Profil("Yassine", Sexe.Homme)
 
     private fun TestScope.creer(
-        etat: EtatProfils = EtatProfils(moi = alex, autres = mapOf("y" to yassine)),
+        etat: EtatProfils = EtatProfils(moi = myla, autres = mapOf("y" to yassine)),
         sauvegarde: Boolean = false,
         depuisDebut: Boolean = false,
         apresParcours: Boolean = false,
@@ -85,7 +85,7 @@ class ConfigurationGuideeViewModelTest {
 
     @Test
     fun `un homme a les alertes a la place du partage (EF-ONB-12)`() = runTest(dispatcher) {
-        val (vm, _) = creer(EtatProfils(moi = yassine, autres = mapOf("m" to alex)))
+        val (vm, _) = creer(EtatProfils(moi = yassine, autres = mapOf("m" to myla)))
         assertEquals(
             listOf(EtapeConfiguration.Notifications, EtapeConfiguration.AlertesCycle, EtapeConfiguration.Sos, EtapeConfiguration.Verrou, EtapeConfiguration.Sauvegarde),
             vm.etat.value.etapes,
@@ -128,7 +128,7 @@ class ConfigurationGuideeViewModelTest {
     @Test
     fun `appli fermee a l etape 3, elle reprend a l'etape 3`() = runTest(dispatcher) {
         val etat = EtatProfils(
-            moi = alex,
+            moi = myla,
             autres = mapOf("y" to yassine),
             configuration = EtatConfiguration(faites = setOf("Notifications"), ouverte = true, etape = "Sos"),
         )
@@ -174,7 +174,7 @@ class ConfigurationGuideeViewModelTest {
         assertEquals(FinConfiguration.Terminee(ouvrirCycle = true), vm.etat.value.fin)
         assertTrue(profils.lire().configuration!!.terminee)
 
-        val (lui, _) = creer(EtatProfils(moi = yassine, autres = mapOf("m" to alex)), apresParcours = true)
+        val (lui, _) = creer(EtatProfils(moi = yassine, autres = mapOf("m" to myla)), apresParcours = true)
         assertFalse(lui.etat.value.proposerCycle)
         lui.terminer(ouvrirCycle = true)
         advanceUntilIdle()
@@ -183,7 +183,7 @@ class ConfigurationGuideeViewModelTest {
 
     @Test
     fun `l'etat du S O S est relu au retour d'Android (EF-ONB-16)`() = runTest(dispatcher) {
-        val profils = MagasinProfilsMemoire(EtatProfils(moi = alex))
+        val profils = MagasinProfilsMemoire(EtatProfils(moi = myla))
         val verificateur = FauxVerificateur(setOf(VerificationSos.Batterie))
         val vm = ConfigurationGuideeViewModel(
             DependancesConfiguration(profils, MutableStateFlow(false), verificateur, backgroundScope),
@@ -199,7 +199,7 @@ class ConfigurationGuideeViewModelTest {
 
     @Test
     fun `les reglages du fabricant coches sortent du compte du S O S`() = runTest(dispatcher) {
-        val profils = MagasinProfilsMemoire(EtatProfils(moi = alex))
+        val profils = MagasinProfilsMemoire(EtatProfils(moi = myla))
         val oppo = MarqueTelephone.depuis("OPPO", "OPPO")
         val verificateur = FauxVerificateur(emptySet(), oppo)
         val vm = ConfigurationGuideeViewModel(
@@ -220,7 +220,7 @@ class ConfigurationGuideeViewModelTest {
 
     @Test
     fun `refaire depuis le debut repart de la premiere etape`() = runTest(dispatcher) {
-        val etat = EtatProfils(moi = alex, configuration = EtatConfiguration(faites = setOf("Notifications", "PartageCycle"), terminee = true))
+        val etat = EtatProfils(moi = myla, configuration = EtatConfiguration(faites = setOf("Notifications", "PartageCycle"), terminee = true))
         val (vm, _) = creer(etat, depuisDebut = true)
         assertEquals(EtapeConfiguration.Notifications, vm.etat.value.ecran)
         assertTrue(vm.etat.value.faites.isEmpty())

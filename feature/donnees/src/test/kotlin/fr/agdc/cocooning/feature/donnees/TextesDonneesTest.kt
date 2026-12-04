@@ -65,7 +65,7 @@ class TextesDonneesTest {
     @Test
     fun `rien ne reste chez l'autre pour le cycle`() {
         assertNull(TextesEffacement.resteChez(Effacement.Cycle, "Yassine"))
-        assertEquals("Reste chez Alex", TextesEffacement.resteChez(Effacement.Compte, "Alex"))
+        assertEquals("Reste chez Myla", TextesEffacement.resteChez(Effacement.Compte, "Myla"))
         assertNull(TextesEffacement.resteChez(Effacement.Compte, null))
     }
 }

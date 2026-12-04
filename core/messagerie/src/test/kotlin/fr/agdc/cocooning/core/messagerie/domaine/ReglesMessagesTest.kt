@@ -10,7 +10,7 @@ import java.time.Instant
 class ReglesMessagesTest {
 
     private val yassine = IdMembre("yassine")
-    private val alex = IdMembre("alex")
+    private val myla = IdMembre("myla")
     private val couple = IdConversation("couple")
     private val t0: Instant = Instant.parse("2026-11-27T19:00:00Z")
 
@@ -67,35 +67,35 @@ class ReglesMessagesTest {
         val leo = IdMembre("leo")
         assertEquals(StatutMessage.EnAttente, ReglesMessages.statut(message(etat = EtatEnvoi.EnAttente)))
         assertEquals(StatutMessage.Echec, ReglesMessages.statut(message(etat = EtatEnvoi.Echec)))
-        assertEquals(StatutMessage.Envoye, ReglesMessages.statut(message(accuses = listOf(Accuse(alex)))))
-        assertEquals(StatutMessage.Recu, ReglesMessages.statut(message(accuses = listOf(Accuse(alex, recuLe = t0)))))
-        assertEquals(StatutMessage.Lu, ReglesMessages.statut(message(accuses = listOf(Accuse(alex, t0, t0)))))
+        assertEquals(StatutMessage.Envoye, ReglesMessages.statut(message(accuses = listOf(Accuse(myla)))))
+        assertEquals(StatutMessage.Recu, ReglesMessages.statut(message(accuses = listOf(Accuse(myla, recuLe = t0)))))
+        assertEquals(StatutMessage.Lu, ReglesMessages.statut(message(accuses = listOf(Accuse(myla, t0, t0)))))
         // Famille (V2) : lu par l'un, pas encore reçu par l'autre.
         assertEquals(
             StatutMessage.Envoye,
-            ReglesMessages.statut(message(accuses = listOf(Accuse(alex, t0, t0), Accuse(leo)))),
+            ReglesMessages.statut(message(accuses = listOf(Accuse(myla, t0, t0), Accuse(leo)))),
         )
         assertEquals(
             StatutMessage.Recu,
-            ReglesMessages.statut(message(accuses = listOf(Accuse(alex, t0, t0), Accuse(leo, recuLe = t0)))),
+            ReglesMessages.statut(message(accuses = listOf(Accuse(myla, t0, t0), Accuse(leo, recuLe = t0)))),
         )
     }
 
     @Test
     fun `un accuse ne fait jamais reculer le statut`() {
-        val lu = ReglesMessages.appliquerAccuse(Accuse(alex), TypeAccuse.Lu, t0)
-        assertEquals(Accuse(alex, recuLe = t0, luLe = t0), lu)
+        val lu = ReglesMessages.appliquerAccuse(Accuse(myla), TypeAccuse.Lu, t0)
+        assertEquals(Accuse(myla, recuLe = t0, luLe = t0), lu)
         // Un « reçu » en retard, ou un « lu » rejoué, ne change rien.
         assertEquals(lu, ReglesMessages.appliquerAccuse(lu, TypeAccuse.Recu, t0.plusSeconds(5)))
         assertEquals(lu, ReglesMessages.appliquerAccuse(lu, TypeAccuse.Lu, t0.plusSeconds(9)))
         // Reçu d'abord, lu ensuite : les deux dates sont gardées.
-        val recu = ReglesMessages.appliquerAccuse(Accuse(alex), TypeAccuse.Recu, t0)
-        assertEquals(Accuse(alex, t0, t0.plusSeconds(60)), ReglesMessages.appliquerAccuse(recu, TypeAccuse.Lu, t0.plusSeconds(60)))
+        val recu = ReglesMessages.appliquerAccuse(Accuse(myla), TypeAccuse.Recu, t0)
+        assertEquals(Accuse(myla, t0, t0.plusSeconds(60)), ReglesMessages.appliquerAccuse(recu, TypeAccuse.Lu, t0.plusSeconds(60)))
     }
 
     @Test
     fun `un message dont l'horloge avance ne s'affiche pas dans le futur`() {
-        val enAvance = message(id = "b", auteur = alex, creeLe = t0.plusSeconds(3600), arriveLe = t0.plusSeconds(10))
+        val enAvance = message(id = "b", auteur = myla, creeLe = t0.plusSeconds(3600), arriveLe = t0.plusSeconds(10))
         val ensuite = message(id = "a", creeLe = t0.plusSeconds(20))
         assertEquals(t0.plusSeconds(10), ReglesMessages.heureAffichee(enAvance))
         assertEquals(listOf("b", "a"), ReglesMessages.visibles(listOf(ensuite, enAvance)).map { it.id.valeur })
@@ -121,7 +121,7 @@ class ReglesMessagesTest {
     @Test
     fun `seul l'auteur supprime pour les deux, une seule fois`() {
         assertNull(ReglesMessages.refusSuppressionPourTous(message(), yassine))
-        assertEquals(ErreurMessagerie.PasAuteur, ReglesMessages.refusSuppressionPourTous(message(), alex))
+        assertEquals(ErreurMessagerie.PasAuteur, ReglesMessages.refusSuppressionPourTous(message(), myla))
         assertEquals(
             ErreurMessagerie.DejaSupprime,
             ReglesMessages.refusSuppressionPourTous(message().copy(supprimePourTous = true), yassine),
@@ -130,16 +130,16 @@ class ReglesMessagesTest {
 
     @Test
     fun `une reaction par membre, remplacee ou retiree`() {
-        val une = ReglesMessages.reagir(emptyList(), alex, "❤️")
+        val une = ReglesMessages.reagir(emptyList(), myla, "❤️")
         val deux = ReglesMessages.reagir(une, yassine, "😂")
-        assertEquals(listOf(Reaction(alex, "❤️"), Reaction(yassine, "😂")), deux)
-        assertEquals(listOf(Reaction(yassine, "😂"), Reaction(alex, "👍")), ReglesMessages.reagir(deux, alex, "👍"))
-        assertEquals(listOf(Reaction(yassine, "😂")), ReglesMessages.reagir(deux, alex, null))
+        assertEquals(listOf(Reaction(myla, "❤️"), Reaction(yassine, "😂")), deux)
+        assertEquals(listOf(Reaction(yassine, "😂"), Reaction(myla, "👍")), ReglesMessages.reagir(deux, myla, "👍"))
+        assertEquals(listOf(Reaction(yassine, "😂")), ReglesMessages.reagir(deux, myla, null))
     }
 
     @Test
     fun `seul un message recu, visible et pas encore affiche est non lu`() {
-        val recu = message("r1", auteur = alex)
+        val recu = message("r1", auteur = myla)
         assertTrue(ReglesMessages.estNonLu(recu))
         assertFalse(ReglesMessages.estNonLu(recu.copy(luLe = t0)))
         assertFalse(ReglesMessages.estNonLu(recu.copy(masque = true)))
@@ -149,9 +149,9 @@ class ReglesMessagesTest {
 
     @Test
     fun `le repere nouveaux messages se pose sur le premier non lu affiche`() {
-        val ancien = message("r1", auteur = alex, creeLe = t0).copy(luLe = t0)
-        val second = message("r3", auteur = alex, creeLe = t0.plusSeconds(20))
-        val premier = message("r2", auteur = alex, creeLe = t0.plusSeconds(10))
+        val ancien = message("r1", auteur = myla, creeLe = t0).copy(luLe = t0)
+        val second = message("r3", auteur = myla, creeLe = t0.plusSeconds(20))
+        val premier = message("r2", auteur = myla, creeLe = t0.plusSeconds(10))
         val liste = listOf(second, ancien, premier, message("s1", creeLe = t0.plusSeconds(15)))
         assertEquals(premier, ReglesMessages.premierNonLu(liste))
         assertEquals(2, ReglesMessages.compterNonLus(liste))

@@ -47,7 +47,7 @@ internal fun texteCycle(cycle: ResumeCycle.Suivi): String = when {
 }
 
 
-/** Titre de la carte chez monsieur : « Alex, phase lutéale », ou le prénom seul sans phase partagée. */
+/** Titre de la carte chez monsieur : « Myla, phase lutéale », ou le prénom seul sans phase partagée. */
 internal fun titrePartage(partage: ResumeCycle.Partage): String =
     partage.phase?.let { "${partage.prenom}, ${it.nom.replaceFirstChar { c -> c.lowercase(Francais) }}" } ?: partage.prenom
 

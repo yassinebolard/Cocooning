@@ -404,7 +404,7 @@ private fun EcranEvenementPreview() {
             etat = EvenementUiState.Pret(
                 SaisieEvenement(titre = "Dentiste", premierJour = LocalDate.of(2026, 12, 3), heureDebut = LocalTime.of(14, 30), heureFin = LocalTime.of(15, 0)),
                 nouveau = true,
-                partenaire = Membre("m", "Alex"),
+                partenaire = Membre("m", "Myla"),
                 moi = "y",
             ),
             enCours = false,

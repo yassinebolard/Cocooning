@@ -26,51 +26,51 @@ class StockageSignalRoomTest {
 
     private val contexte = InstrumentationRegistry.getInstrumentation().targetContext
     private val baseYassine = Room.inMemoryDatabaseBuilder(contexte, BaseSignal::class.java).build()
-    private val baseAlex = Room.inMemoryDatabaseBuilder(contexte, BaseSignal::class.java).build()
+    private val baseMyla = Room.inMemoryDatabaseBuilder(contexte, BaseSignal::class.java).build()
 
     @After
     fun fermer() {
         baseYassine.close()
-        baseAlex.close()
+        baseMyla.close()
     }
 
     @Test
     fun conversationChiffreeEntreDeuxTelephones() {
         val adresseYassine = AdresseAppareil("yassine")
-        val adresseAlex = AdresseAppareil("alex")
+        val adresseMyla = AdresseAppareil("myla")
         val yassine = MoteurSignal(StockageSignalRoom(baseYassine))
-        val alex = MoteurSignal(StockageSignalRoom(baseAlex))
+        val myla = MoteurSignal(StockageSignalRoom(baseMyla))
         yassine.initialiser()
-        alex.initialiser()
+        myla.initialiser()
 
-        val publication = alex.clesAPublier()!!
+        val publication = myla.clesAPublier()!!
         assertEquals(100, publication.preClesUniques.size)
         val paquet = PaquetDestinataire(
             publication.idEnregistrement, publication.appareil, publication.identite,
             publication.preCleSignee, publication.preCleKyber, publication.preClesUniques.first(),
         )
-        assertEquals(ChangementIdentite.Nouvelle, yassine.ouvrirSession(adresseAlex, paquet))
+        assertEquals(ChangementIdentite.Nouvelle, yassine.ouvrirSession(adresseMyla, paquet))
 
-        val ouverture = yassine.chiffrer(adresseAlex, "Bonsoir mon cœur".toByteArray())
+        val ouverture = yassine.chiffrer(adresseMyla, "Bonsoir mon cœur".toByteArray())
         assertEquals(TypeEnveloppe.OuvertureSession, ouverture.type)
-        assertEquals("Bonsoir mon cœur", String(alex.dechiffrer(adresseYassine, ouverture).clair))
-        val reponse = alex.chiffrer(adresseYassine, "Coucou".toByteArray())
-        assertEquals("Coucou", String(yassine.dechiffrer(adresseAlex, reponse).clair))
+        assertEquals("Bonsoir mon cœur", String(myla.dechiffrer(adresseYassine, ouverture).clair))
+        val reponse = myla.chiffrer(adresseYassine, "Coucou".toByteArray())
+        assertEquals("Coucou", String(yassine.dechiffrer(adresseMyla, reponse).clair))
 
         // La pré-clé unique utilisée a été effacée ; un rejeu de l'ouverture est refusé.
-        assertThrows(ExceptionChiffrement::class.java) { alex.dechiffrer(adresseYassine, ouverture) }
+        assertThrows(ExceptionChiffrement::class.java) { myla.dechiffrer(adresseYassine, ouverture) }
 
         // Moteur recréé sur la même base (redémarrage de l'appli) : identité et session gardées.
-        val relance = MoteurSignal(StockageSignalRoom(baseAlex))
+        val relance = MoteurSignal(StockageSignalRoom(baseMyla))
         assertFalse(relance.initialiser())
-        assertArrayEquals(alex.identitePublique(), relance.identitePublique())
-        val suite = yassine.chiffrer(adresseAlex, "Après redémarrage".toByteArray())
+        assertArrayEquals(myla.identitePublique(), relance.identitePublique())
+        val suite = yassine.chiffrer(adresseMyla, "Après redémarrage".toByteArray())
         assertEquals(TypeEnveloppe.Message, suite.type)
         assertEquals("Après redémarrage", String(relance.dechiffrer(adresseYassine, suite).clair))
 
         assertEquals(
-            yassine.codeSecurite("yassine", "alex", alex.identitePublique()).chiffres,
-            alex.codeSecurite("alex", "yassine", yassine.identitePublique()).chiffres,
+            yassine.codeSecurite("yassine", "myla", myla.identitePublique()).chiffres,
+            myla.codeSecurite("myla", "yassine", yassine.identitePublique()).chiffres,
         )
     }
 }

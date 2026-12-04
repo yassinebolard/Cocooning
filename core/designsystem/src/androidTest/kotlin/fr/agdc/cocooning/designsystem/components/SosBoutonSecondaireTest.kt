@@ -18,7 +18,7 @@ class SosBoutonSecondaireTest {
     @Test
     fun cloreLAlerteEstAfficheSurLeRouge() {
         val alerte = AlerteSosRecue(
-            prenom = "Alex",
+            prenom = "Myla",
             ageSecondes = 74,
             position = PositionAlerte(45.7578, 4.8320, "12 rue des Lilas, Lyon 3e", 4, 8),
             batteriePourcent = 23,
