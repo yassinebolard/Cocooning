@@ -22,7 +22,7 @@ bouncycastle = "1.87"
 libsignal = "0.108.7"
 desugarJdkLibs = "2.1.5"
 # Ktor 3.3 : dernière version compilée avec Kotlin 2.2, comme le projet (les 3.4+ exigent Kotlin 2.3).
-ktor = "3.3.3"
+ktor = "3.6.2"
 sqliteJdbc = "3.54.1.0"
 logback = "1.5.18"
 work = "2.11.0"
