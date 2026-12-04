@@ -98,11 +98,11 @@ class NotesFeatureTest {
         val zone = ZoneOffset.UTC
         val aujourdhui = LocalDate.of(2026, 11, 29)
         fun ms(t: LocalDateTime) = t.toInstant(zone).toEpochMilli()
-        val nom: (String) -> String = { if (it == "moi") "toi" else "Myla" }
+        val nom: (String) -> String = { if (it == "moi") "toi" else "Alex" }
         val n = note("a")
         assertEquals("✏️ toi · 10:42", ligneAuteurCourte(n.copy(modifieePar = "moi", modifieeLe = ms(LocalDateTime.of(2026, 11, 29, 10, 42))), nom, aujourdhui, zone))
-        assertEquals("✏️ Myla · hier", ligneAuteurCourte(n.copy(modifieePar = "elle", modifieeLe = ms(LocalDateTime.of(2026, 11, 28, 8, 5))), nom, aujourdhui, zone))
-        assertEquals("✏️ Myla · 3 nov.", ligneAuteurCourte(n.copy(modifieePar = "elle", modifieeLe = ms(LocalDateTime.of(2026, 11, 3, 9, 0))), nom, aujourdhui, zone))
+        assertEquals("✏️ Alex · hier", ligneAuteurCourte(n.copy(modifieePar = "elle", modifieeLe = ms(LocalDateTime.of(2026, 11, 28, 8, 5))), nom, aujourdhui, zone))
+        assertEquals("✏️ Alex · 3 nov.", ligneAuteurCourte(n.copy(modifieePar = "elle", modifieeLe = ms(LocalDateTime.of(2026, 11, 3, 9, 0))), nom, aujourdhui, zone))
     }
 
     @Test

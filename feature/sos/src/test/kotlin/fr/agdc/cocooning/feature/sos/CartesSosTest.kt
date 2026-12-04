@@ -67,8 +67,8 @@ class CartesSosTest {
         assertTrue(TextesCartesSos.detailEmise(emise, "Yassine").startsWith("Pas encore partie"))
         assertTrue(TextesCartesSos.detailEmise(emise.copy(envoyeeLe = t0, recueLe = t0, vueLe = t0), "Yassine").startsWith("Vue par Yassine."))
         assertEquals("Ton essai S.O.S est en cours", TextesCartesSos.titreEmise(emise.copy(test = true)))
-        assertEquals("S.O.S : Myla a besoin d'aide", TextesCartesSos.titreRecue(recue(), "Myla"))
-        assertTrue(TextesCartesSos.detailRecue(recue().copy(arretDemandeLe = t0), "Myla").contains("l'alerte continue"))
+        assertEquals("S.O.S : Alex a besoin d'aide", TextesCartesSos.titreRecue(recue(), "Alex"))
+        assertTrue(TextesCartesSos.detailRecue(recue().copy(arretDemandeLe = t0), "Alex").contains("l'alerte continue"))
     }
 
     @Test

@@ -286,7 +286,7 @@ private fun Inscription(
     var code by rememberSaveable { mutableStateOf("") }
     Formulaire(modifier, margeBas) {
         Titre("Messagerie à deux", aide = aideInscription(prenomPartenaire))
-        CocoCard(titre = "Je commence", emoji = "🔑", modifier = Modifier.fillMaxWidth()) {
+        CocoCard(titre = "Je commence", icone = CocoIcons.Cadenas, modifier = Modifier.fillMaxWidth()) {
             Text(
                 "Un code pour $prenomPartenaire · 24 h",
                 style = MaterialTheme.typography.bodyMedium,
@@ -301,7 +301,7 @@ private fun Inscription(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        CocoCard(titre = "J'ai un code", emoji = "📨", modifier = Modifier.fillMaxWidth()) {
+        CocoCard(titre = "J'ai un code", icone = CocoIcons.Bulle, modifier = Modifier.fillMaxWidth()) {
             CocoTextField(
                 valeur = code,
                 onValeurChange = { code = it.uppercase().take(12) },
@@ -426,7 +426,7 @@ private fun Conversation(
             verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
         ) {
             etat.invitation?.let { code ->
-                CocoCard(titre = "Code pour $prenomPartenaire", emoji = "🔑", tonale = true, modifier = Modifier.fillMaxWidth()) {
+                CocoCard(titre = "Code pour $prenomPartenaire", icone = CocoIcons.Cadenas, tonale = true, modifier = Modifier.fillMaxWidth()) {
                     Text(code.chunked(4).joinToString(" "), style = MaterialTheme.typography.headlineSmall)
                     Text(
                         "🗣️ De vive voix · 24 h · une fois",
@@ -795,7 +795,7 @@ private fun RepereNonLus(nombre: Int) {
 
 private val formatHeure = DateTimeFormatter.ofPattern("HH:mm")
 
-/** « Réactions : ❤️ de toi, 😂 de Myla », lu par TalkBack. */
+/** « Réactions : ❤️ de toi, 😂 de Alex », lu par TalkBack. */
 internal fun lectureReactions(message: Message, moi: fr.agdc.cocooning.core.messagerie.domaine.IdMembre?, prenomPartenaire: String): String =
     "Réactions : " + message.reactions.joinToString(", ") { "${it.emoji} de ${if (it.membre == moi) "toi" else prenomPartenaire}" }
 
@@ -855,7 +855,7 @@ private fun EcranMessagesPreview() {
         val nouveau = apercu("3", false, "Et du fromage aussi !", t.plusSeconds(120))
         EcranMessages(
             MessagesUiState.Conversation(messages = messages + nouveau, debutNonLus = nouveau.id, nombreNonLus = 1),
-            "Myla",
+            "Alex",
             ActionsMessages(),
         )
     }
@@ -864,7 +864,7 @@ private fun EcranMessagesPreview() {
 @CocoPreviews
 @Composable
 private fun InscriptionPreview() {
-    CocooningTheme { EcranMessages(MessagesUiState.Inscription(), "Myla", ActionsMessages()) }
+    CocooningTheme { EcranMessages(MessagesUiState.Inscription(), "Alex", ActionsMessages()) }
 }
 
 private fun apercu(id: String, sortant: Boolean, texte: String, le: Instant) = Message(

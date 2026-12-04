@@ -104,22 +104,21 @@ fun EcranReglages(
         lignePartenaire?.invoke()
         val reprise = !etat.configurationTerminee && etat.restantes > 0
         Column {
-            // Un emoji par ligne ; le S.O.S garde son icône sobre.
+            // Une icône monochrome par ligne, teinte du thème, comme la barre de navigation.
             CocoLigneMenu(
                 icone = CocoIcons.Coche,
-                emoji = "✅",
                 libelle = "Configuration guidée",
                 valeur = if (reprise) TextesConfiguration.restantes(etat.restantes) else null,
                 attention = reprise,
                 onClick = { actions.onConfiguration(!reprise) },
             )
-            CocoLigneMenu(CocoIcons.Cloche, "Notifications", actions.onNotifications, valeur = TextesConfiguration.notifications(etat.notifications), emoji = "🔔")
-            CocoLigneMenu(CocoIcons.Bulle, TextesMessagerie.TITRE, actions.onMessages, valeur = TextesMessagerie.resume(etat.messagerie), emoji = "💬")
+            CocoLigneMenu(CocoIcons.Cloche, "Notifications", actions.onNotifications, valeur = TextesConfiguration.notifications(etat.notifications))
+            CocoLigneMenu(CocoIcons.Bulle, TextesMessagerie.TITRE, actions.onMessages, valeur = TextesMessagerie.resume(etat.messagerie))
             when (val mode = etat.modeCycle) {
                 ModeCycle.SuiviPersonnel ->
-                    CocoLigneMenu(CocoIcons.Goutte, "Cycle", actions.onCycle, valeur = "Ce que ${etat.partenaire ?: "ton partenaire"} voit", emoji = "🩸")
+                    CocoLigneMenu(CocoIcons.Goutte, "Cycle", actions.onCycle, valeur = "Ce que ${etat.partenaire ?: "ton partenaire"} voit")
                 is ModeCycle.ResumesPartages ->
-                    CocoLigneMenu(CocoIcons.Goutte, "Cycle", actions.onCycle, valeur = "Partage de ${mode.partenaires.values.joinToString(" et ")}", emoji = "🩸")
+                    CocoLigneMenu(CocoIcons.Goutte, "Cycle", actions.onCycle, valeur = "Partage de ${mode.partenaires.values.joinToString(" et ")}")
                 ModeCycle.Aucun -> Unit
             }
             CocoLigneMenu(
@@ -129,14 +128,14 @@ fun EcranReglages(
                 valeur = TextesConfiguration.sos(etat.sosManquantes.size + etat.sosMarqueRestants),
                 attention = etat.sosManquantes.isNotEmpty(),
             )
-            CocoLigneMenu(CocoIcons.Empreinte, "Verrouillage", actions.onVerrou, valeur = valeurVerrou, emoji = "🔐")
+            CocoLigneMenu(CocoIcons.Empreinte, "Verrouillage", actions.onVerrou, valeur = valeurVerrou)
             if (ProtectionCaptures.reglageVisible(etat.modeCycle)) {
-                CocoLigneMenu(CocoIcons.AppareilPhoto, TextesCaptures.TITRE, actions.onCaptures, valeur = TextesCaptures.resume(etat.captures), emoji = "📸")
+                CocoLigneMenu(CocoIcons.AppareilPhoto, TextesCaptures.TITRE, actions.onCaptures, valeur = TextesCaptures.resume(etat.captures))
             }
-            CocoLigneMenu(CocoIcons.Cadenas, "Sauvegarde", actions.onSauvegarde, valeur = "Nouveau téléphone", emoji = "💾")
-            CocoLigneMenu(CocoIcons.Partager, "Mes données", actions.onDonnees, valeur = "Voir, exporter, effacer", emoji = "🗂️")
-            CocoLigneMenu(CocoIcons.Lecture, "Introduction", actions.onIntroduction, valeur = "Revoir", emoji = "🎬")
-            CocoLigneMenu(CocoIcons.Fichier, "À propos", actions.onAPropos, valeur = "Version et licences", emoji = "ℹ️")
+            CocoLigneMenu(CocoIcons.Enregistrer, "Sauvegarde", actions.onSauvegarde, valeur = "Nouveau téléphone")
+            CocoLigneMenu(CocoIcons.Dossier, "Mes données", actions.onDonnees, valeur = "Voir, exporter, effacer")
+            CocoLigneMenu(CocoIcons.Lecture, "Introduction", actions.onIntroduction, valeur = "Revoir")
+            CocoLigneMenu(CocoIcons.Fichier, "À propos", actions.onAPropos, valeur = "Version et licences")
         }
     }
 }

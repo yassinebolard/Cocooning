@@ -171,7 +171,7 @@ private fun ContenuAccueil(
             }
             CocoCard(
                 titre = "Messages",
-                emoji = "💬",
+                icone = CocoIcons.Bulle,
                 onClick = actions.onOuvrirMessages,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -197,7 +197,7 @@ private fun ContenuAccueil(
             val n = donnees.nouveauxMessages
             CocoCard(
                 titre = if (n == 1) "1 nouveau message" else "$n nouveaux messages",
-                emoji = "💬",
+                icone = CocoIcons.Bulle,
                 onClick = actions.onOuvrirMessages,
                 modifier = Modifier.fillMaxWidth(),
             ) {}
@@ -206,7 +206,7 @@ private fun ContenuAccueil(
         donnees.prochainEvenement?.let { evenement ->
             CocoCard(
                 titre = "Calendrier",
-                emoji = "📅",
+                icone = CocoIcons.Agenda,
                 onClick = actions.onOuvrirCalendrier,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -327,7 +327,7 @@ private fun BlocCycle(
     if (cycle is ResumeCycle.EnPause) {
         CocoCard(
             titre = if (cycle.grossesse) "Grossesse" else "Suivi en pause",
-            emoji = if (cycle.grossesse) "🤰" else "⏸️",
+            icone = CocoIcons.Pause,
             onClick = onOuvrirCycle,
             modifier = Modifier.fillMaxWidth(),
         ) {}
@@ -360,7 +360,7 @@ private fun CartePartage(partage: ResumeCycle.Partage, aujourdhui: LocalDate, on
     } else {
         CocoCard(
             titre = partage.prenom,
-            emoji = "🩸",
+            icone = CocoIcons.Goutte,
             onClick = onOuvrirCycle,
             modifier = Modifier.fillMaxWidth().clearAndSetSemantics {
                 contentDescription = lecture
@@ -394,7 +394,7 @@ private fun NotesEpinglees(notes: List<ApercuNote>, onOuvrirNotes: () -> Unit) {
         notes.forEach { note ->
             CocoCard(
                 titre = note.titre,
-                emoji = "📝",
+                icone = CocoIcons.Note,
                 tonale = true,
                 onClick = onOuvrirNotes,
                 modifier = Modifier.width(LargeurNote),

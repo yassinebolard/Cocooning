@@ -61,7 +61,7 @@ class ProfilEcranTest {
     }
 
     private fun profil(echelle: Float) {
-        val magasin = MagasinProfilsMemoire(EtatProfils(moi = Profil("Myla", Sexe.Femme)))
+        val magasin = MagasinProfilsMemoire(EtatProfils(moi = Profil("Alex", Sexe.Femme)))
         val photos = PhotosProfilsMemoire()
         val jpeg = photoPreparee()
         val vm = ProfilViewModel(magasin, photos) { jpeg }
@@ -99,8 +99,8 @@ class ProfilEcranTest {
     @Test
     fun la_ligne_des_reglages_montre_le_prenom() {
         var ouvert = 0
-        compose.setContent { Police(2f) { LigneProfil("Myla", CouleurProfil.Ciel, null, onClick = { ouvert++ }) } }
-        compose.onNodeWithText("Myla").performClick()
+        compose.setContent { Police(2f) { LigneProfil("Alex", CouleurProfil.Ciel, null, onClick = { ouvert++ }) } }
+        compose.onNodeWithText("Alex").performClick()
         assertEquals(1, ouvert)
     }
 }

@@ -152,7 +152,7 @@ class IcsTest {
 
     @Test
     fun `erreurs claires`() {
-        assertEquals(ResultatIcs.Echec(ErreurIcs.PasUnCalendrier), AnalyseurIcs.analyser("BEGIN:VCARD\nFN:Myla\nEND:VCARD", paris))
+        assertEquals(ResultatIcs.Echec(ErreurIcs.PasUnCalendrier), AnalyseurIcs.analyser("BEGIN:VCARD\nFN:Alex\nEND:VCARD", paris))
         assertEquals(ResultatIcs.Echec(ErreurIcs.Vide), AnalyseurIcs.analyser(calendrier(), paris))
         assertEquals(ResultatIcs.Echec(ErreurIcs.TropGros), AnalyseurIcs.analyser("x".repeat(AnalyseurIcs.TAILLE_MAX + 1), paris))
     }

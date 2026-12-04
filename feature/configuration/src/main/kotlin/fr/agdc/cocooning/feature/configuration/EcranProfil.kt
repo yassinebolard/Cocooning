@@ -346,7 +346,7 @@ internal val AIDE_PROFIL = listOf(
 private fun EcranProfilPreview() {
     CocooningTheme {
         EcranProfil(
-            etat = ProfilUi(prenom = "Myla", couleur = CouleurProfil.Rose, couleurAffichee = CouleurProfil.Rose),
+            etat = ProfilUi(prenom = "Alex", couleur = CouleurProfil.Rose, couleurAffichee = CouleurProfil.Rose),
             photo = null,
             onChoisirPhoto = {},
             onRetirerPhoto = {},

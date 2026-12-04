@@ -2,7 +2,6 @@ package fr.agdc.cocooning.designsystem.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import fr.agdc.cocooning.designsystem.CocoPreviews
 import fr.agdc.cocooning.designsystem.CocooningTheme
@@ -107,8 +105,6 @@ fun CocoLigneMenu(
     modifier: Modifier = Modifier,
     valeur: String? = null,
     attention: Boolean = false,
-    /** Emoji à la place de [icone], décoratif : le libellé dit tout. */
-    emoji: String? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     Row(
@@ -120,13 +116,8 @@ fun CocoLigneMenu(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.Space4),
     ) {
-        if (emoji != null) {
-            Box(Modifier.size(Dimens.IconSize).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
-                Text(emoji, style = MaterialTheme.typography.titleLarge)
-            }
-        } else {
-            Icon(icone, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(Dimens.IconSize))
-        }
+        // Icône monochrome teintée par le thème (clair et sombre), décorative : le libellé dit tout.
+        Icon(icone, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(Dimens.IconSize))
         Column(Modifier.weight(1f)) {
             Text(libelle, style = MaterialTheme.typography.bodyLarge, color = scheme.onBackground)
             if (valeur != null) {

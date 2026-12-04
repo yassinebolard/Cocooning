@@ -13,7 +13,7 @@ import org.junit.Test
 
 /** EF-ONB-12 : les étapes suivent le profil et la composition de l'espace. */
 class ConfigurationGuideeTest {
-    private val myla = Profil("Myla", Sexe.Femme)
+    private val alex = Profil("Alex", Sexe.Femme)
     private val yassine = Profil("Yassine", Sexe.Homme)
     private val anne = Profil("Anne", Sexe.Femme)
     private val paul = Profil("Paul", Sexe.Homme)
@@ -22,11 +22,11 @@ class ConfigurationGuideeTest {
     fun `femme et homme ont chacun 4 etapes`() {
         assertEquals(
             listOf(Notifications, PartageCycle, Sos, Verrou, Sauvegarde),
-            EtapesConfiguration.pour(myla, mapOf("y" to yassine), sauvegardeFaite = false),
+            EtapesConfiguration.pour(alex, mapOf("y" to yassine), sauvegardeFaite = false),
         )
         assertEquals(
             listOf(Notifications, AlertesCycle, Sos, Verrou, Sauvegarde),
-            EtapesConfiguration.pour(yassine, mapOf("m" to myla), sauvegardeFaite = false),
+            EtapesConfiguration.pour(yassine, mapOf("m" to alex), sauvegardeFaite = false),
         )
     }
 
@@ -41,7 +41,7 @@ class ConfigurationGuideeTest {
     fun `femme et femme partagent chacune sans alertes, comme l'onglet Cycle`() {
         assertEquals(
             listOf(Notifications, PartageCycle, Sos, Verrou, Sauvegarde),
-            EtapesConfiguration.pour(myla, mapOf("a" to anne), sauvegardeFaite = false),
+            EtapesConfiguration.pour(alex, mapOf("a" to anne), sauvegardeFaite = false),
         )
     }
 
@@ -52,7 +52,7 @@ class ConfigurationGuideeTest {
 
     @Test
     fun `une sauvegarde deja faite retire l'etape`() {
-        val etapes = EtapesConfiguration.pour(myla, mapOf("y" to yassine), sauvegardeFaite = true)
+        val etapes = EtapesConfiguration.pour(alex, mapOf("y" to yassine), sauvegardeFaite = true)
         assertEquals(4, etapes.size)
         assertFalse(Sauvegarde in etapes)
     }

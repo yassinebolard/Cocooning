@@ -56,7 +56,7 @@ class NotificationsEcranTest {
             Police(echelle) {
                 EcranNotifications(
                     notifications = reglages,
-                    modeCycle = ModeCycle.ResumesPartages(mapOf("m" to "Myla")),
+                    modeCycle = ModeCycle.ResumesPartages(mapOf("m" to "Alex")),
                     actions = ActionsNotifications(
                         onCalendrier = { reglages = reglages.copy(calendrier = it) },
                         onNotes = { reglages = reglages.copy(notes = it) },

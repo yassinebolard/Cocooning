@@ -149,7 +149,7 @@ class SauvegardeServeurTest {
 
     @Test
     fun `une phrase deja prise par l'autre membre n'est pas retenue`() = test {
-        serveur.proprietaires["L:$PHRASE"] = "myla"
+        serveur.proprietaires["L:$PHRASE"] = "alex"
         assertEquals(ResultatSauvegarde.PhrasePrise, automatique.activer(PHRASE))
         assertNull(suivi.r.value)
     }
@@ -199,7 +199,7 @@ class SauvegardeServeurTest {
 
     @Test
     fun `le formulaire automatique signale une phrase deja prise`() = test {
-        serveur.proprietaires["L:$PHRASE"] = "myla"
+        serveur.proprietaires["L:$PHRASE"] = "alex"
         val vm = ExportViewModel(dependances, ModePhrase.Automatique)
         vm.changerPhrase(PHRASE)
         vm.changerConfirmation(PHRASE)

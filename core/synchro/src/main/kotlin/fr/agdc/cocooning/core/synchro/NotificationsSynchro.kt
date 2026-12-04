@@ -52,7 +52,7 @@ object NotificationsSynchro {
     private fun indexMembre(membre: String) = (membre.hashCode() and 0x7FFFFFFF) % PLAGE_MEMBRE
 
     /**
-     * Un membre a réagi à un de mes messages, comme sur Instagram : « Myla a réagi ❤️ à votre
+     * Un membre a réagi à un de mes messages, comme sur Instagram : « Alex a réagi ❤️ à votre
      * message », avec sa photo et le début du message touché. Construite ici après déchiffrement ;
      * écran verrouillé, par défaut, seulement « Nouvelle réaction » (EF-NTF-06).
      *
@@ -83,7 +83,7 @@ object NotificationsSynchro {
         NotificationsVerrou.publier(context, idReaction(cle), verrou, complete, neutre)
     }
 
-    /** « Myla a réagi ❤️ à votre message ». */
+    /** « Alex a réagi ❤️ à votre message ». */
     fun texteReaction(prenom: String, emoji: String) = "$prenom a réagi $emoji à votre message"
 
     /** La réaction a été retirée : sa notification aussi. */
@@ -104,7 +104,7 @@ object NotificationsSynchro {
      * Humeur et besoins d'un membre (EF-NTF-08 et 09). Écran verrouillé : seulement « Nouvelle
      * humeur partagée », le détail reste privé (EF-NTF-06).
      *
-     * @param texte phrase déjà rédigée, par exemple « Myla : fatiguée, besoin de calme ».
+     * @param texte phrase déjà rédigée, par exemple « Alex : fatiguée, besoin de calme ».
      */
     fun humeurRecue(context: Context, membre: String, texte: String, silencieux: Boolean = false, verrou: EcranVerrouille = EcranVerrouille.Discret) {
         val neutre = base(context, CANAL_HUMEUR, android.R.drawable.stat_notify_chat, silencieux)
@@ -161,7 +161,7 @@ object NotificationsSynchro {
      * chaque fois. Elle ne sonne qu'à sa première apparition : une note écrite à deux ne fait pas
      * vibrer le téléphone à chaque mot. Écran verrouillé, par défaut : « Note partagée ».
      *
-     * @param texte phrase déjà rédigée, par exemple « Myla a modifié « Courses » ».
+     * @param texte phrase déjà rédigée, par exemple « Alex a modifié « Courses » ».
      */
     fun notesModifiees(context: Context, texte: String, silencieux: Boolean = false, verrou: EcranVerrouille = EcranVerrouille.Discret) {
         val neutre = base(context, CANAL_NOTES, android.R.drawable.ic_menu_edit, silencieux)

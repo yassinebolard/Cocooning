@@ -398,7 +398,7 @@ private fun MesDonneesPreview() {
 private fun EffacementPreview() {
     CocooningTheme {
         EcranEffacement(
-            EffacementUi(Effacement.Compte, mot = "effacer", codeExige = true, partenaire = "Myla"),
+            EffacementUi(Effacement.Compte, mot = "effacer", codeExige = true, partenaire = "Alex"),
             onMot = {}, onCode = {}, onEffacer = {}, onRetour = {},
         )
     }

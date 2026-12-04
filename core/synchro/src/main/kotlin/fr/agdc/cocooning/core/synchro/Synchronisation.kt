@@ -204,7 +204,7 @@ class Synchronisation(
     }
 
     /**
-     * « Myla a réagi ❤️ à votre message » pour chaque message touché, appli fermée ou en arrière-plan
+     * « Alex a réagi ❤️ à votre message » pour chaque message touché, appli fermée ou en arrière-plan
      * seulement. Seule la dernière réaction d'un membre à un message compte ; retirée, sa
      * notification disparaît.
      */

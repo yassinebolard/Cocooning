@@ -36,7 +36,7 @@ object Prenom {
 }
 
 /**
- * Accord d'un libellé au sexe de la personne dont on parle : « fatiguée » pour Myla, « fatigué »
+ * Accord d'un libellé au sexe de la personne dont on parle : « fatiguée » pour Alex, « fatigué »
  * pour son mari. Sexe inconnu (profil pas encore reçu) : forme épicène « fatigué·e ».
  */
 fun accorder(feminin: String, masculin: String, sexe: Sexe?): String = when (sexe) {

@@ -18,7 +18,7 @@ class CartesHumeurTest {
     @Test
     fun `carte recue accordee au sexe de l'expediteur puis eteinte le lendemain a 4 h`() {
         val etat = EtatProfils(
-            moi = Profil("Myla", Sexe.Femme),
+            moi = Profil("Alex", Sexe.Femme),
             autres = mapOf("h" to Profil("Yassine", Sexe.Homme)),
             humeursRecues = mapOf("h" to EnvoiHumeur(listOf("humeur.fatigue", "besoin.calme"), le = a(29, 18).toEpochMilli())),
         )
@@ -45,7 +45,7 @@ class CartesHumeurTest {
 
     @Test
     fun `annonce apres l'envoi`() {
-        assertEquals("C'est envoyé à Myla.", EnvoiHumeurViewModel.annonceEnvoi(listOf("Myla")))
+        assertEquals("C'est envoyé à Alex.", EnvoiHumeurViewModel.annonceEnvoi(listOf("Alex")))
         assertTrue(EnvoiHumeurViewModel.annonceEnvoi(emptyList()).contains("rejoint"))
     }
 

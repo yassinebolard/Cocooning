@@ -20,7 +20,7 @@ private const val SILENCE_FIN_PAR_DEFAUT = 7 * 60
 /**
  * Notifications que ce téléphone affiche, type par type. Tout est actif par défaut.
  *
- * @param reactions une réaction de l'autre membre à un de mes messages (« Myla a réagi ❤️ »).
+ * @param reactions une réaction de l'autre membre à un de mes messages (« Alex a réagi ❤️ »).
  * @param calendrier rappels des évènements du calendrier commun (EF-CAL-02).
  * @param notes une note partagée créée, modifiée ou supprimée par l'autre membre.
  * @param heureCycle heure d'envoi des alertes sur le cycle de la partenaire : une alerte arrivée

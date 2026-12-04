@@ -61,7 +61,7 @@ class NotificationsVerrouAppareilTest {
         // Publiée verrouillé : la complète, avec sa version neutre pour l'écran verrouillé.
         NotificationsVerrou.publier(context, ID, EcranVerrouille.Discret, complete(), neutre())
         assertEquals(SECRET_TEXTE, texte())
-        assertEquals("Myla", titre())
+        assertEquals("Alex", titre())
         assertEquals("Nouveau message", affichee().publicVersion?.extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString())
         assertEquals(Notification.VISIBILITY_PRIVATE, affichee().visibility)
         // Aucune bascule par l'appli : rien ne dépend d'elle au déverrouillage.
@@ -88,7 +88,7 @@ class NotificationsVerrouAppareilTest {
 
         allumer()
         assertEquals(SECRET_TEXTE, texte())
-        assertEquals("Myla", titre())
+        assertEquals("Alex", titre())
     }
 
     @Test
@@ -134,7 +134,7 @@ class NotificationsVerrouAppareilTest {
 
     private fun complete() = NotificationCompat.Builder(context, CANAL)
         .setSmallIcon(android.R.drawable.stat_notify_chat)
-        .setContentTitle("Myla")
+        .setContentTitle("Alex")
         .setContentText(SECRET_TEXTE)
 
     private fun neutre() = NotificationCompat.Builder(context, CANAL)

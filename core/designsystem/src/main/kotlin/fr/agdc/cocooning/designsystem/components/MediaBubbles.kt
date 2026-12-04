@@ -95,7 +95,7 @@ data class TexteVocal(
  * écoutée est opaque, durée, heure et statut. La lecture audio est gérée par l'appelant.
  *
  * TalkBack lit un seul élément actionnable : « Écouter le message vocal de 14 secondes,
- * Myla, 18 h 02 ».
+ * Alex, 18 h 02 ».
  *
  * @param amplitudes volume de 0 à 1, dans l'ordre du temps. La liste est rééchantillonnée
  * selon la largeur disponible.
@@ -441,7 +441,7 @@ private fun MediaBubblesPreview() {
         ) {
             VoiceBubble(
                 dureeSecondes = 14, amplitudes = OndeExemple, enLecture = false, onLecturePause = {},
-                direction = DirectionMessage.Entrant, auteur = "Myla",
+                direction = DirectionMessage.Entrant, auteur = "Alex",
                 heure = "18:12", heureParlee = "18 h 12", progression = { 0.4f }, details = "84 Ko",
                 texteVocal = TexteVocal("Je sors du travail, je passe prendre du pain. Tu veux autre chose ?"),
             )
@@ -453,7 +453,7 @@ private fun MediaBubblesPreview() {
             )
             ImageBubble(
                 details = "2,1 Mo", onOuvrir = {}, direction = DirectionMessage.Entrant,
-                auteur = "Myla", heure = "18:20", heureParlee = "18 h 20",
+                auteur = "Alex", heure = "18:20", heureParlee = "18 h 20",
             )
             ImageBubble(
                 details = "840 Ko", onOuvrir = {}, direction = DirectionMessage.Sortant,

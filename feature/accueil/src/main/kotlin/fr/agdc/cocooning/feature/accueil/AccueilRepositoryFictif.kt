@@ -47,7 +47,7 @@ class AccueilRepositoryFictif(
 
 /** Contenus d'exemple des blocs qui n'ont pas encore de module (messages, calendrier, notes). */
 internal fun contenuFictifAccueil(aujourdhui: LocalDate) = DonneesAccueil(
-    prenom = "Myla",
+    prenom = "Alex",
     prenomPartenaire = "Yassine",
     aujourdhui = aujourdhui,
     cycle = null,

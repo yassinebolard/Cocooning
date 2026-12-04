@@ -12,12 +12,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -30,7 +33,7 @@ import fr.agdc.cocooning.designsystem.CocoShapes
 import fr.agdc.cocooning.designsystem.Dimens
 
 /*
- * Briques de l'interface allégée : pastilles « emoji + 2 ou 3 mots » et tuiles en grille.
+ * Briques de l'interface allégée : pastilles « emoji + 2 ou 3 mots » et tuiles en grille (icône monochrome + 1 ou 2 mots).
  * L'emoji est du texte (police système). TalkBack lit une phrase complète, jamais l'emoji.
  */
 
@@ -94,9 +97,9 @@ fun RangeePastilles(modifier: Modifier = Modifier, contenu: @Composable () -> Un
     ) { contenu() }
 }
 
-/** Une tuile de la grille : emoji, libellé d'un ou deux mots, état facultatif. */
+/** Une tuile de la grille : icône monochrome, libellé d'un ou deux mots, état facultatif. */
 data class Tuile(
-    val emoji: String,
+    val icone: ImageVector,
     val libelle: String,
     val onClick: () -> Unit,
     val etat: String? = null,
@@ -117,7 +120,7 @@ fun GrilleTuiles(tuiles: List<Tuile>, modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
             ) {
-                rangee.forEach { tuile -> TuileEmoji(tuile, Modifier.weight(1f).fillMaxHeight()) }
+                rangee.forEach { tuile -> TuileIcone(tuile, Modifier.weight(1f).fillMaxHeight()) }
                 repeat(colonnes - rangee.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -125,7 +128,7 @@ fun GrilleTuiles(tuiles: List<Tuile>, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TuileEmoji(tuile: Tuile, modifier: Modifier = Modifier) {
+private fun TuileIcone(tuile: Tuile, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     Surface(
         onClick = tuile.onClick,
@@ -145,7 +148,8 @@ private fun TuileEmoji(tuile: Tuile, modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Dimens.Space1, Alignment.CenterVertically),
         ) {
-            Text(tuile.emoji, style = MaterialTheme.typography.headlineSmall)
+            // Même style que la barre de navigation : trait monochrome, teinte du thème.
+            Icon(tuile.icone, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(Dimens.IconSize))
             Text(tuile.libelle, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
             tuile.etat?.let {
                 Surface(shape = CocoShapes.Pilule, color = scheme.secondaryContainer, contentColor = scheme.onSecondaryContainer) {

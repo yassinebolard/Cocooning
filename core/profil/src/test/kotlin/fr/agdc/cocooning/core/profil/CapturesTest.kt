@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CapturesTest {
-    private val partage = ModeCycle.ResumesPartages(mapOf("m1" to "Myla"))
+    private val partage = ModeCycle.ResumesPartages(mapOf("m1" to "Alex"))
 
     @Test
     fun `cycle bloque par defaut chez elle (ENF-SEC-08)`() {

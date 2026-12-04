@@ -11,7 +11,7 @@ class SurnomsTest {
 
     private val yassine = Profil("Yassine", Sexe.Homme, couleur = "ciel")
     private val magasin = MagasinProfilsMemoire(
-        EtatProfils(moi = Profil("Myla", Sexe.Femme), autres = mapOf("m-yassine" to yassine), profilEnvoyeA = setOf("appareil")),
+        EtatProfils(moi = Profil("Alex", Sexe.Femme), autres = mapOf("m-yassine" to yassine), profilEnvoyeA = setOf("appareil")),
     )
 
     @Test
@@ -41,7 +41,7 @@ class SurnomsTest {
         magasin.changerSurnom("m-yassine", "Chéri")
         val etat = magasin.lire()
         assertEquals(setOf("appareil"), etat.profilEnvoyeA)
-        assertEquals(Profil("Myla", Sexe.Femme), etat.moi)
+        assertEquals(Profil("Alex", Sexe.Femme), etat.moi)
     }
 
     @Test
@@ -78,7 +78,7 @@ class SurnomsTest {
     @Test
     fun `un ancien etat sans surnoms se relit`() {
         val json = Json { ignoreUnknownKeys = true }
-        val ancien = """{"moi":{"prenom":"Myla","sexe":"Femme"}}"""
+        val ancien = """{"moi":{"prenom":"Alex","sexe":"Femme"}}"""
         val etat = json.decodeFromString(EtatProfils.serializer(), ancien)
         assertTrue(etat.surnoms.isEmpty())
         val relu = json.decodeFromString(EtatProfils.serializer(), json.encodeToString(EtatProfils.serializer(), etat.copy(surnoms = mapOf("m" to "Chéri"))))

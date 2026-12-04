@@ -41,7 +41,7 @@ fun CarteRappelSauvegarde(
     onPlusTard: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    CocoCard(titre = "Sauvegarde", emoji = "💾", modifier = modifier.fillMaxWidth()) {
+    CocoCard(titre = "Sauvegarde", icone = CocoIcons.Cadenas, modifier = modifier.fillMaxWidth()) {
         Text(
             text = if (dernierExport == null) {
                 "Jamais faite"

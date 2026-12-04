@@ -12,19 +12,19 @@ import java.time.Instant
 
 /** Couleur et photo de profil dans le message de profil (EF-CPT-05). */
 class ProfilFormatTest {
-    private val myla = IdMembre("myla")
+    private val alex = IdMembre("alex")
     private val le = Instant.parse("2026-12-01T08:00:00Z")
     private val jpeg = byteArrayOf(-1, -40, -1, -32) + ByteArray(40_000) { it.toByte() }
 
     private fun aller(couleur: String?, photo: ByteArray?) = FormatMessages.lire(
-        FormatMessages.profil(IdMessage("p1"), IdConversation("couple"), "Myla", ContenuClair.Sexe.Femme, le, couleur, photo),
-        myla,
+        FormatMessages.profil(IdMessage("p1"), IdConversation("couple"), "Alex", ContenuClair.Sexe.Femme, le, couleur, photo),
+        alex,
     ) as EvenementRecu.Profil
 
     @Test
     fun `couleur et photo arrivent telles quelles`() {
         val recu = aller("rose", jpeg)
-        assertEquals("Myla", recu.prenom)
+        assertEquals("Alex", recu.prenom)
         assertEquals("rose", recu.couleur)
         assertArrayEquals(jpeg, recu.photo)
     }

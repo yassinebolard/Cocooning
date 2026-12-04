@@ -203,7 +203,7 @@ private fun PartageCyclePreview() {
                     reglesDu = aujourdhui.plusDays(18).toEpochDay(),
                     reglesAu = aujourdhui.plusDays(21).toEpochDay(),
                 ),
-                prenom = "Myla",
+                prenom = "Alex",
             ),
             actions = ActionsPartageCycle(),
         )

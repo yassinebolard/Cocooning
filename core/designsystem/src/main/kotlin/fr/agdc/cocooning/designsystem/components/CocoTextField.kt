@@ -166,7 +166,7 @@ private fun CocoTextFieldPreview() {
             modifier = Modifier.padding(Dimens.Space5),
             verticalArrangement = Arrangement.spacedBy(Dimens.Space4),
         ) {
-            var nom by remember { mutableStateOf("Myla") }
+            var nom by remember { mutableStateOf("Alex") }
             CocoTextField(
                 valeur = nom,
                 onValeurChange = { nom = it },

@@ -65,11 +65,11 @@ class OccurrencesTest {
 
     @Test
     fun `rappels seulement pour les membres concernes, une journee se rappelle depuis 9 h`() {
-        val pourMyla = evenement(heures("2026-12-03T14:00", "2026-12-03T15:00"), rappel = 60, participants = listOf("myla"))
+        val pourAlex = evenement(heures("2026-12-03T14:00", "2026-12-03T15:00"), rappel = 60, participants = listOf("alex"))
         val apres = LocalDateTime.parse("2026-12-03T00:00").atZone(paris).toInstant()
         val jusqua = apres.plusSeconds(86_400)
-        assertEquals(1, Rappels.entre(listOf(pourMyla), "myla", apres, jusqua, paris).size)
-        assertTrue(Rappels.entre(listOf(pourMyla), "yassine", apres, jusqua, paris).isEmpty())
+        assertEquals(1, Rappels.entre(listOf(pourAlex), "alex", apres, jusqua, paris).size)
+        assertTrue(Rappels.entre(listOf(pourAlex), "yassine", apres, jusqua, paris).isEmpty())
 
         val journee = evenement(Horaire.journees(LocalDate.parse("2026-12-04"), LocalDate.parse("2026-12-04"), paris), rappel = 24 * 60)
         val rappel = Rappels.entre(listOf(journee), "yassine", apres, jusqua, paris).single()

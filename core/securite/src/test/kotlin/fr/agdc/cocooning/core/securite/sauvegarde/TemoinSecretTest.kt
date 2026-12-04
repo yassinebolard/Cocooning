@@ -12,9 +12,9 @@ class TemoinSecretTest {
 
     @Test
     fun leBonSecretPasseEtUnAutreNon() {
-        val temoin = TemoinSecret.creer("Le chat de Myla dort sur le radiateur", Usage.PhraseSauvegarde, rapide)
-        assertTrue(TemoinSecret.verifier("  le CHAT de myla dort sur le radiateur ", temoin, Usage.PhraseSauvegarde))
-        assertFalse(TemoinSecret.verifier("Le chat de Myla dort sur le canapé", temoin, Usage.PhraseSauvegarde))
+        val temoin = TemoinSecret.creer("Le chat de Alex dort sur le radiateur", Usage.PhraseSauvegarde, rapide)
+        assertTrue(TemoinSecret.verifier("  le CHAT de alex dort sur le radiateur ", temoin, Usage.PhraseSauvegarde))
+        assertFalse(TemoinSecret.verifier("Le chat de Alex dort sur le canapé", temoin, Usage.PhraseSauvegarde))
     }
 
     @Test

@@ -19,7 +19,7 @@ import java.time.ZoneOffset
 class FileOperationsTest {
 
     private val yassine = IdMembre("yassine")
-    private val myla = IdMembre("myla")
+    private val alex = IdMembre("alex")
     private val couple = IdConversation("couple")
     private val t0: Instant = Instant.parse("2026-12-03T07:00:00Z")
     private var compteur = 0
@@ -30,11 +30,11 @@ class FileOperationsTest {
         nouvelId = { IdMessage("id-${++compteur}") },
     )
 
-    private suspend fun ecrire() = (depot.ecrire(couple, listOf(myla), "Coucou") as ResultatMessagerie.Fait).message
+    private suspend fun ecrire() = (depot.ecrire(couple, listOf(alex), "Coucou") as ResultatMessagerie.Fait).message
 
     @Test
     fun `une reaction attend son envoi et seule la derniere compte`() = runTest {
-        depot.recevoir(MessageEntrant(IdMessage("m"), couple, myla, "Bonne nuit", null, t0))
+        depot.recevoir(MessageEntrant(IdMessage("m"), couple, alex, "Bonne nuit", null, t0))
         depot.reagir(IdMessage("m"), "❤️")
         depot.reagir(IdMessage("m"), "😂")
         val ops = depot.operationsAEnvoyer()
@@ -51,7 +51,7 @@ class FileOperationsTest {
 
     @Test
     fun `la meme reaction deux fois ne repart pas`() = runTest {
-        depot.recevoir(MessageEntrant(IdMessage("m"), couple, myla, "Bonne nuit", null, t0))
+        depot.recevoir(MessageEntrant(IdMessage("m"), couple, alex, "Bonne nuit", null, t0))
         depot.reagir(IdMessage("m"), "❤️")
         depot.operationEnvoyee(depot.operationsAEnvoyer().single().id)
         depot.reagir(IdMessage("m"), "❤️")
@@ -80,7 +80,7 @@ class FileOperationsTest {
 
     @Test
     fun `supprimer pour moi ne previent personne`() = runTest {
-        depot.recevoir(MessageEntrant(IdMessage("m"), couple, myla, "Bonne nuit", null, t0))
+        depot.recevoir(MessageEntrant(IdMessage("m"), couple, alex, "Bonne nuit", null, t0))
         depot.supprimerPourMoi(IdMessage("m"))
         assertTrue(depot.operationsAEnvoyer().isEmpty())
     }

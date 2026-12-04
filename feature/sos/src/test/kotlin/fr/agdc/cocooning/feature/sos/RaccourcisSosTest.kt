@@ -53,9 +53,9 @@ class RaccourcisSosTest {
 
     @Test
     fun `la consigne rappelle les deux temps`() {
-        val consigne = RaccourcisSos.consigne("Myla")
+        val consigne = RaccourcisSos.consigne("Alex")
         assertTrue(consigne.contains("3 secondes"))
         assertTrue(consigne.contains("5 secondes pour annuler"))
-        assertTrue(consigne.contains("Myla"))
+        assertTrue(consigne.contains("Alex"))
     }
 }

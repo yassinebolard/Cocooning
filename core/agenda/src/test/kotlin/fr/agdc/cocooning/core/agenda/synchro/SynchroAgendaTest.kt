@@ -50,7 +50,7 @@ class SynchroAgendaTest {
     private val cle = TrousseauCouple.nouvelleCle()
     private val serveur = ServeurMemoire()
     private val yassine = Telephone("yassine", serveur, TrousseauCouple(mapOf(cle)), { horloge })
-    private val myla = Telephone("myla", serveur, TrousseauCouple(mapOf(cle)), { horloge })
+    private val alex = Telephone("alex", serveur, TrousseauCouple(mapOf(cle)), { horloge })
 
     private val brouillon = BrouillonEvenement(
         titre = "Anniversaire de Léa",
@@ -65,33 +65,33 @@ class SynchroAgendaTest {
         val chiffre = serveur.documents.getValue(id).contenu.toString(Charsets.ISO_8859_1)
         assertFalse("Lyon" in chiffre || "2026-12-12" in chiffre)
 
-        assertEquals(1, myla.synchro.synchroniser().recues)
-        assertEquals("Anniversaire de Léa", myla.depot.evenement(id).first()!!.titre)
+        assertEquals(1, alex.synchro.synchroniser().recues)
+        assertEquals("Anniversaire de Léa", alex.depot.evenement(id).first()!!.titre)
     }
 
     @Test
     fun `modifications des deux cotes fusionnees, suppression qui gagne partout`() = runTest {
         val id = yassine.depot.creer(brouillon)
         yassine.synchro.synchroniser()
-        myla.synchro.synchroniser()
+        alex.synchro.synchroniser()
 
         horloge = 5_000
         yassine.depot.modifier(id, brouillon.copy(lieu = "Villeurbanne"))
         horloge = 6_000
-        myla.depot.modifier(id, brouillon.copy(rappelMinutes = Rappel.UneHeure.minutes))
+        alex.depot.modifier(id, brouillon.copy(rappelMinutes = Rappel.UneHeure.minutes))
         yassine.synchro.synchroniser()
-        myla.synchro.synchroniser()
+        alex.synchro.synchroniser()
         yassine.synchro.synchroniser()
 
-        for (tel in listOf(yassine, myla)) {
+        for (tel in listOf(yassine, alex)) {
             val e = tel.depot.evenement(id).first()!!
             assertEquals("Villeurbanne", e.lieu)
             assertEquals(60, e.rappelMinutes)
         }
 
         horloge = 7_000
-        myla.depot.supprimer(id)
-        myla.synchro.synchroniser()
+        alex.depot.supprimer(id)
+        alex.synchro.synchroniser()
         yassine.synchro.synchroniser()
         assertNull(yassine.depot.evenement(id).first())
     }

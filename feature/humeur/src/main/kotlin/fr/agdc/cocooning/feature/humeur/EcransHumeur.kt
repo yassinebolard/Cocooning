@@ -270,7 +270,7 @@ internal val AIDE_HUMEUR = listOf(
     "Elle disparaît d'elle-même le lendemain à 4 h. « Retirer » l'efface avant.",
 )
 
-/** « 📩 Myla » : à qui part l'humeur, en court. */
+/** « 📩 Alex » : à qui part l'humeur, en court. */
 internal fun sousTitreCourt(destinataires: List<String>): String = when (destinataires.size) {
     0 -> "📩 dès que ton partenaire t'aura rejoint"
     else -> "📩 ${destinataires.joinToString(", ")}"
@@ -288,7 +288,7 @@ private fun CartesHumeurPreview() {
     CocooningTheme {
         CartesHumeur(
             etat = CartesHumeurUi(
-                recues = listOf(CarteRecue("f", "Myla", "Fatiguée, besoin de calme", LocalTime.of(18, 42))),
+                recues = listOf(CarteRecue("f", "Alex", "Fatiguée, besoin de calme", LocalTime.of(18, 42))),
                 mienne = "Câlin, envie d'un câlin",
             ),
             onPartager = {},
@@ -303,7 +303,7 @@ private fun EcranEnvoiHumeurPreview() {
     val vm = fr.agdc.cocooning.core.profil.CatalogueHumeur.puces
     CocooningTheme {
         EcranEnvoiHumeur(
-            etat = EnvoiHumeurUi(sexe = Sexe.Homme, choisies = setOf("humeur.fatigue", "besoin.calme"), destinataires = listOf("Myla")),
+            etat = EnvoiHumeurUi(sexe = Sexe.Homme, choisies = setOf("humeur.fatigue", "besoin.calme"), destinataires = listOf("Alex")),
             humeurs = vm.filter { it.type == PuceHumeur.Type.Humeur },
             besoins = vm.filter { it.type == PuceHumeur.Type.Besoin },
             actions = ActionsEnvoiHumeur(),

@@ -248,13 +248,13 @@ private fun ContenuCycle(etat: CycleUiState.Pret, actions: ActionsCycle, modifie
             else -> "À remplir"
         }
         val tuiles = buildList {
-            add(Tuile("✅", "Mon jour", actions.onQuestionnaire, etat = etatJour, lecture = "Point du jour, $etatJour"))
-            add(Tuile("📅", "Agenda", actions.onCalendrier, lecture = "Calendrier du cycle"))
-            add(Tuile("📈", "Courbes", actions.onGraphiques, lecture = "Graphiques"))
-            add(Tuile("🗂️", "Historique", actions.onHistorique, lecture = "Historique : mes règles passées"))
-            add(Tuile("🔒", "Partage", actions.onPartage, lecture = "Partage avec ton partenaire"))
+            add(Tuile(CocoIcons.Coche, "Mon jour", actions.onQuestionnaire, etat = etatJour, lecture = "Point du jour, $etatJour"))
+            add(Tuile(CocoIcons.Agenda, "Agenda", actions.onCalendrier, lecture = "Calendrier du cycle"))
+            add(Tuile(CocoIcons.Graphique, "Courbes", actions.onGraphiques, lecture = "Graphiques"))
+            add(Tuile(CocoIcons.Liste, "Historique", actions.onHistorique, lecture = "Historique : mes règles passées"))
+            add(Tuile(CocoIcons.Cadenas, "Partage", actions.onPartage, lecture = "Partage avec ton partenaire"))
             if (etat.etat !is EtatCycle.EnPause) {
-                add(Tuile("⏸️", "Pause", { feuillePause = true }, lecture = "Pause et projet bébé"))
+                add(Tuile(CocoIcons.Pause, "Pause", { feuillePause = true }, lecture = "Pause et projet bébé"))
             }
         }
         GrilleTuiles(tuiles)

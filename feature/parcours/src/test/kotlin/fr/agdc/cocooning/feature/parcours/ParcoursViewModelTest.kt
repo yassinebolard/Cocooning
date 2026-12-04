@@ -111,10 +111,10 @@ class ParcoursViewModelTest {
         assertEquals("ABCD2345", vm.etat.value.code)
         assertEquals("Invitation", banc.profils.lire().parcours?.etape)
 
-        // Myla rejoint : son profil arrive par Signal.
-        banc.profils.recevoirProfil("f", Profil("Myla", Sexe.Femme))
+        // Alex rejoint : son profil arrive par Signal.
+        banc.profils.recevoirProfil("f", Profil("Alex", Sexe.Femme))
         runCurrent()
-        assertEquals("Myla", vm.etat.value.partenaire?.prenom)
+        assertEquals("Alex", vm.etat.value.partenaire?.prenom)
         vm.continuerApresInvitation()
         runCurrent()
         assertEquals(EtapeParcours.Appairage, vm.etat.value.etape)
@@ -148,7 +148,7 @@ class ParcoursViewModelTest {
 
     @Test
     fun `rejoindre par QR code, code normalise (EF-ONB-04)`() = runTest(dispatcher) {
-        val banc = demarrer(Banc(EtatProfils(moi = Profil("Myla", Sexe.Femme))))
+        val banc = demarrer(Banc(EtatProfils(moi = Profil("Alex", Sexe.Femme))))
         val vm = banc.vm
         assertEquals(EtapeParcours.Espace, vm.etat.value.etape)
         vm.ouvrirRejoindre()
@@ -160,7 +160,7 @@ class ParcoursViewModelTest {
 
     @Test
     fun `serveur injoignable, message clair et on reste sur l'ecran`()= runTest(dispatcher) {
-        val banc = demarrer(Banc(EtatProfils(moi = Profil("Myla", Sexe.Femme))))
+        val banc = demarrer(Banc(EtatProfils(moi = Profil("Alex", Sexe.Femme))))
         banc.messagerie.refusRejoindre = ErreurReseau.HorsLigne(RuntimeException("coupé"))
         val vm = banc.vm
         vm.ouvrirRejoindre()
@@ -173,7 +173,7 @@ class ParcoursViewModelTest {
 
     @Test
     fun `plus tard, l'appli s'utilise seule (choix de Yassine)`()= runTest(dispatcher) {
-        val vm = demarrer(Banc(EtatProfils(moi = Profil("Myla", Sexe.Femme)))).vm
+        val vm = demarrer(Banc(EtatProfils(moi = Profil("Alex", Sexe.Femme)))).vm
         vm.plusTard()
         runCurrent()
         assertEquals(EtapeParcours.Notifications, vm.etat.value.etape)
@@ -191,15 +191,15 @@ class ParcoursViewModelTest {
         assertEquals("ABCD2345", vm.etat.value.code)
         assertFalse(vm.etat.value.codeExpire)
         // L'arrivée du partenaire arrête l'attente.
-        banc.profils.recevoirProfil("f", Profil("Myla", Sexe.Femme))
+        banc.profils.recevoirProfil("f", Profil("Alex", Sexe.Femme))
         advanceUntilIdle()
-        assertEquals("Myla", vm.etat.value.partenaire?.prenom)
+        assertEquals("Alex", vm.etat.value.partenaire?.prenom)
     }
 
     @Test
     fun `ancienne installation deja inscrite, profil puis suite sans espace`()= runTest(dispatcher) {
         val vm = demarrer(Banc(inscription = EtatInscription.Inscrit)).vm
-        vm.changerPrenom("Myla")
+        vm.changerPrenom("Alex")
         vm.choisirSexe(Sexe.Femme)
         vm.validerProfil()
         runCurrent()

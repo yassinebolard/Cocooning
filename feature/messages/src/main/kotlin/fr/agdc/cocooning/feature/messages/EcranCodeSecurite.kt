@@ -261,7 +261,7 @@ private fun CodeSecuritePreview() {
     CocooningTheme {
         EcranCodeSecurite(
             etat = CodeSecuriteUiState.Code(groupesApercu, VerificationCode.Change),
-            prenomPartenaire = "Myla",
+            prenomPartenaire = "Alex",
             onRetour = {},
             onConfirmer = {},
             onDifferents = {},
@@ -276,7 +276,7 @@ private fun CodeVerifiePreview() {
     CocooningTheme {
         EcranCodeSecurite(
             etat = CodeSecuriteUiState.Code(groupesApercu, VerificationCode.Verifie),
-            prenomPartenaire = "Myla",
+            prenomPartenaire = "Alex",
             onRetour = {},
             onConfirmer = {},
             onDifferents = {},

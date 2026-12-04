@@ -4,3 +4,5 @@
 deploiement/** text eol=lf
 config/*.example text eol=lf
 gradlew text eol=lf
+# Publication du dépôt public : scripts et listes lus par bash, toujours en LF (images intactes).
+publication/** text=auto eol=lf

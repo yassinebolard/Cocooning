@@ -38,14 +38,14 @@ class PreferencesChiffreesAppareilTest {
     @Test
     fun lesAnciennesPreferencesSontMigreesSansPerteEtLeFichierEnClairDisparait() = runBlocking {
         context.getSharedPreferences(ancien, Context.MODE_PRIVATE).edit()
-            .putString("prenom", "Myla").putBoolean("partage_cycle", true).putInt("verrouillage_minutes", 5)
+            .putString("prenom", "Alex").putBoolean("partage_cycle", true).putInt("verrouillage_minutes", 5)
             .commit()
 
         val portee = CoroutineScope(Dispatchers.IO + SupervisorJob())
         val magasin = PreferencesChiffrees.ouvrir(context, nom, listOf(ancien), portee)
         val lues = magasin.data.first()
 
-        assertEquals("Myla", lues[stringPreferencesKey("prenom")])
+        assertEquals("Alex", lues[stringPreferencesKey("prenom")])
         assertEquals(true, lues[booleanPreferencesKey("partage_cycle")])
         assertEquals(5, lues[intPreferencesKey("verrouillage_minutes")])
 

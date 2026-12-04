@@ -11,7 +11,7 @@ class ApparenceProfilTest {
 
     private val photos = PhotosProfilsMemoire()
     private val magasin = MagasinProfilsMemoire(
-        EtatProfils(moi = Profil("Myla", Sexe.Femme), profilEnvoyeA = setOf("appareil-yassine")),
+        EtatProfils(moi = Profil("Alex", Sexe.Femme), profilEnvoyeA = setOf("appareil-yassine")),
     )
 
     @Test
@@ -46,16 +46,16 @@ class ApparenceProfilTest {
     fun `le parcours garde la couleur et la photo deja choisies`() = runTest {
         magasin.changerCouleur(CouleurProfil.Ciel)
         magasin.changerPhoto(photos, byteArrayOf(-1, -40, -1, 9))
-        magasin.choisirProfil(Profil("Mylana", Sexe.Femme))
+        magasin.choisirProfil(Profil("Alexia", Sexe.Femme))
         val moi = magasin.lire().moi!!
-        assertEquals("Mylana", moi.prenom)
+        assertEquals("Alexia", moi.prenom)
         assertEquals("ciel", moi.couleur)
         assertEquals(empreintePhoto(byteArrayOf(-1, -40, -1, 9)), moi.photo)
     }
 
     @Test
     fun `initiale et couleur inconnue`() {
-        assertEquals("M", initiale(" myla"))
+        assertEquals("M", initiale(" alex"))
         assertEquals("?", initiale(""))
         assertNull(CouleurProfil.depuisCode("fuchsia"))
         assertEquals(CouleurProfil.Menthe, CouleurProfil.depuisCode("menthe"))

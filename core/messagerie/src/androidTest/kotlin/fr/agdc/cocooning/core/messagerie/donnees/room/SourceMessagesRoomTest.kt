@@ -32,7 +32,7 @@ import java.time.ZoneOffset
 class SourceMessagesRoomTest {
 
     private val yassine = IdMembre("yassine")
-    private val myla = IdMembre("myla")
+    private val alex = IdMembre("alex")
     private val couple = IdConversation("couple")
     private val t0: Instant = Instant.parse("2026-11-27T19:00:00.123Z")
 
@@ -56,14 +56,14 @@ class SourceMessagesRoomTest {
 
     @Test
     fun allerRetourComplet() = runTest {
-        val recu = depot.recevoir(MessageEntrant(IdMessage("e1"), couple, myla, "Vers 19 h", null, t0.minusSeconds(30))).id()
-        val sortant = depot.ecrire(couple, listOf(myla), "Parfait", reponseA = recu).id()
+        val recu = depot.recevoir(MessageEntrant(IdMessage("e1"), couple, alex, "Vers 19 h", null, t0.minusSeconds(30))).id()
+        val sortant = depot.ecrire(couple, listOf(alex), "Parfait", reponseA = recu).id()
         assertEquals(listOf(sortant), depot.aEnvoyer().map { it.id })
 
         depot.marquerEnvoye(sortant)
-        depot.appliquerAccuse(sortant, myla, TypeAccuse.Lu, t0.plusSeconds(5))
+        depot.appliquerAccuse(sortant, alex, TypeAccuse.Lu, t0.plusSeconds(5))
         depot.reagir(recu, "❤️")
-        depot.recevoirReaction(sortant, myla, "😂")
+        depot.recevoirReaction(sortant, alex, "😂")
 
         val conversation = depot.conversation(couple).first()
         assertEquals(listOf(recu, sortant), conversation.map { it.id })
@@ -72,15 +72,15 @@ class SourceMessagesRoomTest {
         assertEquals(recu, relu.reponseA)
         assertEquals(StatutMessage.Lu, ReglesMessages.statut(relu))
         assertEquals(t0.plusSeconds(5), relu.accuses.single().luLe)
-        assertEquals(listOf(Reaction(myla, "😂")), relu.reactions)
+        assertEquals(listOf(Reaction(alex, "😂")), relu.reactions)
         assertEquals(listOf(Reaction(yassine, "❤️")), conversation.first().reactions)
         assertTrue(depot.aEnvoyer().isEmpty())
     }
 
     @Test
     fun suppressions() = runTest {
-        val recu = depot.recevoir(MessageEntrant(IdMessage("e1"), couple, myla, "Secret", null, t0)).id()
-        val sortant = depot.ecrire(couple, listOf(myla), "Oups").id()
+        val recu = depot.recevoir(MessageEntrant(IdMessage("e1"), couple, alex, "Secret", null, t0)).id()
+        val sortant = depot.ecrire(couple, listOf(alex), "Oups").id()
         depot.reagir(sortant, "😅")
 
         depot.supprimerPourMoi(recu)
@@ -93,7 +93,7 @@ class SourceMessagesRoomTest {
         assertTrue(conversation.single().reactions.isEmpty())
         // La trace du message masqué reste, sans contenu, pour qu'un renvoi ne le fasse pas revenir.
         assertNull(source.message(recu)?.contenu)
-        depot.recevoir(MessageEntrant(IdMessage("e1"), couple, myla, "Secret", null, t0))
+        depot.recevoir(MessageEntrant(IdMessage("e1"), couple, alex, "Secret", null, t0))
         assertEquals(1, depot.conversation(couple).first().size)
         // Supprimé avant son envoi : il ne partira plus (EF-MSG-09), seule la demande de suppression part.
         assertEquals(EtatEnvoi.Envoye, source.message(sortant)?.etatEnvoi)
@@ -103,13 +103,13 @@ class SourceMessagesRoomTest {
     @Test
     fun modificationRecueEtFileSortante() = runTest {
         base.openHelper.writableDatabase.let { db -> EffacementSur.onOpen(db) }
-        val recu = depot.recevoir(MessageEntrant(IdMessage("e2"), couple, myla, "Ancien texte", null, t0)).id()
-        depot.recevoirModification(recu, myla, "Nouveau texte", t0.plusSeconds(10))
+        val recu = depot.recevoir(MessageEntrant(IdMessage("e2"), couple, alex, "Ancien texte", null, t0)).id()
+        depot.recevoirModification(recu, alex, "Nouveau texte", t0.plusSeconds(10))
         val apres = depot.conversation(couple).first().single { it.id == recu }
         assertEquals(ContenuMessage.Texte("Nouveau texte"), apres.contenu)
         assertEquals(t0.plusSeconds(10), apres.modifieLe)
 
-        val mien = depot.ecrire(couple, listOf(myla), "Coucu").id()
+        val mien = depot.ecrire(couple, listOf(alex), "Coucu").id()
         depot.marquerEnvoye(mien)
         depot.modifier(mien, "Coucou")
         val op = depot.operationsAEnvoyer().single()
