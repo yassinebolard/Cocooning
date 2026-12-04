@@ -27,7 +27,7 @@ sqliteJdbc = "3.54.1.0"
 logback = "1.5.18"
 work = "2.11.0"
 # Codes QR de l'invitation (EF-ONB-03 et 04) : ZXing, Apache 2.0, sans services Google (/e/OS).
-zxingCore = "3.5.3"
+zxingCore = "3.5.4"
 zxingAndroidEmbedded = "4.3.0"
 # Médias de la messagerie (EF-MSG-02 à 05) : compression vidéo et lecture, Apache 2.0, sans services Google.
 media3 = "1.8.0"
