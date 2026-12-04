@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Notification locale « Nouveau message » (EF-NTF-06), demandée dans l'onglet Messages. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Voie sans Google : écoute ntfy dans un service au premier plan. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application>
+        <!-- Voie sans Google (ADR 0003, section 8) : connexion permanente au sujet ntfy du téléphone. -->
+        <service
+            android:name=".ServiceEcouteNtfy"
+            android:exported="false"
+            android:foregroundServiceType="remoteMessaging" />
+
+        <!-- Voie principale : message FCM de données en priorité haute, sans contenu. -->
+        <service
+            android:name=".RecepteurFcm"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Relance l'écoute ntfy après un redémarrage du téléphone ou une mise à jour de l'appli. -->
+        <receiver
+            android:name=".RecepteurDemarrage"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Firebase n'est initialisé qu'à la main (VoieFcm), et seulement s'il est configuré. -->
+        <meta-data
+            android:name="firebase_messaging_auto_init_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
+    </application>
+</manifest>

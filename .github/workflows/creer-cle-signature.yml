@@ -1,0 +1,55 @@
+# Crée VOTRE clé de signature d'appli, une seule fois. Guide : docs/guides/05-fabriquer-appli.md
+#
+# La clé prouve aux téléphones que chaque mise à jour vient bien de vous. Perdue, une mise à jour
+# demandera de désinstaller l'appli (et d'effacer ses données) : gardez-en une copie sûre.
+# À lancer seulement dans votre copie PRIVÉE du dépôt.
+
+name: Créer ma clé de signature
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cle:
+    name: Créer la clé
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Vérifier que ce dépôt est privé
+        if: ${{ !github.event.repository.private }}
+        run: |
+          echo "::error::Ce dépôt est public : votre clé serait téléchargeable par tous. Créez une copie PRIVÉE."
+          exit 1
+
+      - name: Créer la clé et son mot de passe
+        run: |
+          umask 077
+          mkdir -p cle
+          mdp="$(head -c 24 /dev/urandom | base64 | tr -d '/+=' | head -c 28)"
+          keytool -genkeypair -keystore cle/cle-signature.p12 -storetype PKCS12 \
+            -alias cocooning -keyalg EC -groupname secp256r1 -validity 10000 \
+            -dname "CN=Cocooning" -storepass "$mdp" -keypass "$mdp" >/dev/null 2>&1
+          base64 -w0 cle/cle-signature.p12 > cle/SIGNATURE_CLE_BASE64.txt
+          printf '%s' "$mdp" > cle/SIGNATURE_MOT_DE_PASSE.txt
+          cat > cle/LISEZMOI.txt <<'FIN'
+          Votre clé de signature Cocooning.
+
+          1. Dans votre dépôt privé : Settings, Secrets and variables, Actions, New repository secret.
+             - Nom SIGNATURE_CLE_BASE64 : tout le contenu de SIGNATURE_CLE_BASE64.txt
+             - Nom SIGNATURE_MOT_DE_PASSE : le contenu de SIGNATURE_MOT_DE_PASSE.txt
+          2. Rangez ce dossier (les trois fichiers) dans un endroit sûr : gestionnaire de mots de
+             passe, clé USB rangée, coffre en ligne chiffré. Ne le partagez avec personne.
+          3. Effacez ensuite ce téléchargement de votre ordinateur s'il n'est pas protégé.
+          FIN
+          sed -i 's/^          //' cle/LISEZMOI.txt
+
+      - name: Télécharger la clé (onglet Summary, section Artifacts, 1 jour seulement)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ma-cle-de-signature
+          path: cle/
+          retention-days: 1
+          if-no-files-found: error

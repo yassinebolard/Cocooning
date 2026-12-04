@@ -1,0 +1,61 @@
+# Gradle
+.gradle/
+build/
+.kotlin/
+
+# Réglages propres à chaque ordinateur
+local.properties
+
+# Android Studio et IntelliJ
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+misc.xml
+deploymentTargetDropDown.xml
+render.experimental.xml
+
+# Applis fabriquées : elles se publient dans les Releases, jamais dans le dépôt
+*.apk
+*.aab
+output-metadata.json
+
+# Journaux et profils
+*.log
+*.hprof
+
+# ---- Secrets : JAMAIS dans le dépôt ----
+# Seuls les modèles *.example sont versionnés. Un fichier par composant (appli, serveur, signature).
+config/*
+!config/*.example
+/deploiement/lxc.conf
+/deploiement/debian/debian.conf
+/deploiement/conteneur/sauvegarde.conf
+
+# Clés de signature et certificats
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+!backend/src/test/**/*.pem
+
+# Firebase et Google
+google-services.json
+*-firebase-adminsdk-*.json
+**/compte-service*.json
+firebase-compte-service.json
+
+# Variables d'environnement et sauvegardes
+.env
+.env.*
+*.age
+*.db
+*.db-wal
+*.db-shm
+
+# Données locales du serveur lancé sur le PC
+/donnees/
+/backend/donnees/

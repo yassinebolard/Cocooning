@@ -1,0 +1,23 @@
+# Réglages de gitleaks (workflow « Secrets » et publication/publier.sh dans le dépôt privé).
+# Règles par défaut de gitleaks, plus les exceptions ci-dessous, toutes justifiées.
+
+title = "Cocooning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Clés de test générées pour les tests unitaires, sans valeur réelle"
+paths = [
+  '''backend/src/test/.*''',
+  '''core/[a-z]+/src/(test|androidTest)/.*''',
+  '''feature/[a-z]+/src/(test|androidTest)/.*''',
+  '''app/src/(test|androidTest)/.*''',
+]
+
+[[allowlists]]
+description = "Modèles de configuration : valeurs vides ou d'exemple"
+paths = [
+  '''config/.*\.example''',
+  '''deploiement/.*\.example''',
+]

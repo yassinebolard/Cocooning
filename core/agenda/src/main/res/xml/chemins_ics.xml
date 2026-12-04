@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Export .ics du calendrier (EF-CAL-07) : seul le dossier temporaire de ces exports est servi. -->
+<paths>
+    <cache-path name="ics" path="ics/" />
+</paths>

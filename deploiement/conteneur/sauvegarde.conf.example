@@ -1,0 +1,18 @@
+# Export chiffré quotidien du serveur Cocooning (/etc/cocooning/sauvegarde.conf).
+# Lu par /usr/local/sbin/cocooning-sauvegarder, lancé chaque nuit par cocooning-sauvegarde.timer.
+
+# Clé publique age (commence par age1). Remplie par cocooning-creer-cle-sauvegarde. La clé
+# privée qui va avec n'est PAS sur le serveur : elle seule permet de relire une sauvegarde.
+DESTINATAIRE_AGE=""
+
+# Dossier des fichiers chiffrés. Par défaut sur le disque des données du conteneur, donc aussi
+# dans les sauvegardes Proxmox. Un dossier monté d'un NAS ou d'un autre disque est mieux.
+DOSSIER="/var/lib/cocooning/sauvegardes"
+
+# Nombre de jours de sauvegardes gardées.
+CONSERVATION_JOURS=14
+
+# oui : ajoute les médias chiffrés (jusqu'à 60 Go par fichier !). non : base, comptes ntfy et
+# configuration seulement ; les médias, déjà chiffrés de bout en bout et effacés après 30 jours,
+# sont alors couverts par la sauvegarde Proxmox du conteneur.
+INCLURE_MEDIAS="non"

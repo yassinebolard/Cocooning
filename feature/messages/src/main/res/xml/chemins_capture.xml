@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Seul le dossier temporaire des prises de vue est partagé avec l'appareil photo. -->
+<paths>
+    <cache-path name="capture" path="capture/" />
+</paths>

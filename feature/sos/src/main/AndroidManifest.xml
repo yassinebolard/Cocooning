@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Émetteur : position précise pendant l'alerte, et seulement pendant elle (cahier 6.3). -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- SMS de secours direct, seulement si l'utilisateur l'autorise ; sinon l'appli SMS s'ouvre (EF-SOS-08). -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- Numéro du partenaire relu dans sa fiche contact, pour qu'il suive ses changements (choix du 30/11/2026). -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- « Arrêter » demande l'empreinte ou le code du téléphone ; pour une vraie alerte, c'est un faux arrêt (cahier 6.8). -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!-- Récepteur : sonnerie malgré le silencieux et le Ne pas déranger (ADR 0001). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- Émetteur : notification de l'alerte en cours épinglée en tête du volet, pastille S.O.S (Android 16+). -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+
+    <!-- Applis ouvertes pendant une alerte (Android 11+ : visibilité des paquets). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
+    <application>
+        <!-- L'alerte reçue, par-dessus l'écran verrouillé, hors de la pile de l'appli. -->
+        <activity
+            android:name=".AlerteRecueActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity="fr.agdc.cocooning.sos.recue"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:turnScreenOn="true" />
+
+        <!-- L'alerte envoyée : suivi, secours et arrêt. -->
+        <activity
+            android:name=".AlerteEmiseActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="fr.agdc.cocooning.sos.emise"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- Bouton S.O.S ouvert par la tuile et le widget (EF-SOS-01) : même maintien que dans l'appli,
+             par-dessus l'écran verrouillé, sans jamais rien envoyer sur un simple toucher. -->
+        <activity
+            android:name=".RaccourciSosActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity="fr.agdc.cocooning.sos.raccourci"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- Tuile Réglages rapides S.O.S (EF-SOS-01). -->
+        <service
+            android:name=".TuileSos"
+            android:exported="true"
+            android:icon="@drawable/ic_tuile_sos"
+            android:label="@string/tuile_sos"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Widget S.O.S de l'écran d'accueil (EF-SOS-01). -->
+        <receiver
+            android:name=".WidgetSos"
+            android:exported="false"
+            android:label="@string/widget_sos_nom">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_sos_info" />
+        </receiver>
+
+        <!-- Émetteur : position toutes les 10 s (plus espacée batterie basse) tant que l'alerte dure. -->
+        <service
+            android:name=".ServiceAlerteSos"
+            android:exported="false"
+            android:foregroundServiceType="location|specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Alerte S.O.S envoyée au partenaire : envoi de l'alerte et des accusés, même sans autorisation de position." />
+        </service>
+
+        <!-- Notification d'une alerte en cours balayée : elle revient aussitôt (Android 14+ laisse tout balayer). -->
+        <receiver
+            android:name=".RecepteurNotificationsSos"
+            android:exported="false" />
+
+        <!-- Récepteur : alarme en boucle sur le flux alarme jusqu'à « J'ai vu » ou la fin de l'alerte. -->
+        <service
+            android:name=".ServiceSonnerieSos"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            tools:ignore="ForegroundServicePermission">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Alarme S.O.S entre deux membres d'un couple : sonnerie en boucle sur le flux alarme jusqu'à l'accusé de lecture." />
+        </service>
+    </application>
+</manifest>

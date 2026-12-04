@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône thématique (Android 13 et plus) : même dessin que le premier plan, d'une seule couleur,
+     que le lanceur teinte selon le thème du téléphone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M52,40 C46,31 31,32.5 31,47 C31,59 42,68 52.5,76"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M56,40 C62,31 77,32.5 77,47 C77,59 66,68 55.5,76"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="8"
+        android:strokeLineCap="round" />
+</vector>

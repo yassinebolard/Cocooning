@@ -1,0 +1,337 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 4,
+    "identityHash": "92ef46118b77303b278cfd01c71bc6d0",
+    "entities": [
+      {
+        "tableName": "messages",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `conversation` TEXT NOT NULL, `auteur` TEXT NOT NULL, `sortant` INTEGER NOT NULL, `type` TEXT, `corps` TEXT, `reponse_a` TEXT, `cree_le` INTEGER NOT NULL, `arrive_le` INTEGER NOT NULL, `etat_envoi` TEXT NOT NULL, `supprime_pour_tous` INTEGER NOT NULL, `masque` INTEGER NOT NULL, `lu_le` INTEGER, `piece_type` TEXT, `piece_mime` TEXT, `piece_taille` INTEGER, `piece_cle` BLOB, `piece_empreinte` BLOB, `piece_fichier` TEXT, `piece_etat` TEXT, `piece_id_serveur` TEXT, `piece_duree_ms` INTEGER, `piece_largeur` INTEGER, `piece_hauteur` INTEGER, `piece_vignette` BLOB, `piece_onde` BLOB, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "conversation",
+            "columnName": "conversation",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auteur",
+            "columnName": "auteur",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sortant",
+            "columnName": "sortant",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "type",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "corps",
+            "columnName": "corps",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "reponseA",
+            "columnName": "reponse_a",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "creeLe",
+            "columnName": "cree_le",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "arriveLe",
+            "columnName": "arrive_le",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "etatEnvoi",
+            "columnName": "etat_envoi",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "supprimePourTous",
+            "columnName": "supprime_pour_tous",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "masque",
+            "columnName": "masque",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "luLe",
+            "columnName": "lu_le",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "piece.type",
+            "columnName": "piece_type",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "piece.mime",
+            "columnName": "piece_mime",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "piece.taille",
+            "columnName": "piece_taille",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "piece.cle",
+            "columnName": "piece_cle",
+            "affinity": "BLOB"
+          },
+          {
+            "fieldPath": "piece.empreinte",
+            "columnName": "piece_empreinte",
+            "affinity": "BLOB"
+          },
+          {
+            "fieldPath": "piece.fichier",
+            "columnName": "piece_fichier",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "piece.etat",
+            "columnName": "piece_etat",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "piece.idServeur",
+            "columnName": "piece_id_serveur",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "piece.dureeMs",
+            "columnName": "piece_duree_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "piece.largeur",
+            "columnName": "piece_largeur",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "piece.hauteur",
+            "columnName": "piece_hauteur",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "piece.vignette",
+            "columnName": "piece_vignette",
+            "affinity": "BLOB"
+          },
+          {
+            "fieldPath": "piece.onde",
+            "columnName": "piece_onde",
+            "affinity": "BLOB"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_messages_conversation_cree_le",
+            "unique": false,
+            "columnNames": [
+              "conversation",
+              "cree_le"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_messages_conversation_cree_le` ON `${TABLE_NAME}` (`conversation`, `cree_le`)"
+          },
+          {
+            "name": "index_messages_sortant_etat_envoi",
+            "unique": false,
+            "columnNames": [
+              "sortant",
+              "etat_envoi"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_messages_sortant_etat_envoi` ON `${TABLE_NAME}` (`sortant`, `etat_envoi`)"
+          }
+        ]
+      },
+      {
+        "tableName": "accuses",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`message` TEXT NOT NULL, `destinataire` TEXT NOT NULL, `recu_le` INTEGER, `lu_le` INTEGER, PRIMARY KEY(`message`, `destinataire`), FOREIGN KEY(`message`) REFERENCES `messages`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "message",
+            "columnName": "message",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "destinataire",
+            "columnName": "destinataire",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "recuLe",
+            "columnName": "recu_le",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "luLe",
+            "columnName": "lu_le",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "message",
+            "destinataire"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "messages",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "message"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "reactions",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`message` TEXT NOT NULL, `membre` TEXT NOT NULL, `emoji` TEXT NOT NULL, PRIMARY KEY(`message`, `membre`), FOREIGN KEY(`message`) REFERENCES `messages`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "message",
+            "columnName": "message",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "membre",
+            "columnName": "membre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "emoji",
+            "columnName": "emoji",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "message",
+            "membre"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "messages",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "message"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "operations_sortantes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `conversation` TEXT NOT NULL, `cible` TEXT NOT NULL, `type` TEXT NOT NULL, `emoji` TEXT, `cree_le` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "conversation",
+            "columnName": "conversation",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cible",
+            "columnName": "cible",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "emoji",
+            "columnName": "emoji",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "creeLe",
+            "columnName": "cree_le",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_operations_sortantes_cible_type",
+            "unique": false,
+            "columnNames": [
+              "cible",
+              "type"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_operations_sortantes_cible_type` ON `${TABLE_NAME}` (`cible`, `type`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '92ef46118b77303b278cfd01c71bc6d0')"
+    ]
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 6,
+    "identityHash": "f90919fb3a5a54e31382d33c9ccf3541",
+    "entities": [
+      {
+        "tableName": "cycles",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `debut` INTEGER NOT NULL, `fin_regles` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "debut",
+            "columnName": "debut",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "finRegles",
+            "columnName": "fin_regles",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_cycles_debut",
+            "unique": true,
+            "columnNames": [
+              "debut"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_cycles_debut` ON `${TABLE_NAME}` (`debut`)"
+          }
+        ]
+      },
+      {
+        "tableName": "parametres_cycle",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `duree_cycle` INTEGER NOT NULL, `duree_regles` INTEGER NOT NULL, `contraception` TEXT, `pause` TEXT, `pause_depuis` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dureeCycle",
+            "columnName": "duree_cycle",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dureeRegles",
+            "columnName": "duree_regles",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "contraception",
+            "columnName": "contraception",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pause",
+            "columnName": "pause",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pauseDepuis",
+            "columnName": "pause_depuis",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "journees",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`date` INTEGER NOT NULL, `humeur` INTEGER, `emotions` TEXT NOT NULL, `energie` INTEGER, `sommeil` TEXT, `douleurs` TEXT NOT NULL, `intensite_douleur` INTEGER, `antidouleur` TEXT, `flux` TEXT, `caillots` INTEGER NOT NULL, `corps` TEXT NOT NULL, `concentration` TEXT, `temperature` INTEGER, `glaire` TEXT, `test_lh` TEXT, `besoins` TEXT NOT NULL DEFAULT '', `passee` INTEGER NOT NULL, PRIMARY KEY(`date`))",
+        "fields": [
+          {
+            "fieldPath": "date",
+            "columnName": "date",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "humeur",
+            "columnName": "humeur",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "emotions",
+            "columnName": "emotions",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "energie",
+            "columnName": "energie",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "sommeil",
+            "columnName": "sommeil",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "douleurs",
+            "columnName": "douleurs",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "intensiteDouleur",
+            "columnName": "intensite_douleur",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "antidouleur",
+            "columnName": "antidouleur",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "flux",
+            "columnName": "flux",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "caillots",
+            "columnName": "caillots",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "corps",
+            "columnName": "corps",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "concentration",
+            "columnName": "concentration",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "temperature",
+            "columnName": "temperature",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "glaire",
+            "columnName": "glaire",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "testLh",
+            "columnName": "test_lh",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "besoins",
+            "columnName": "besoins",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          },
+          {
+            "fieldPath": "passee",
+            "columnName": "passee",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "date"
+          ]
+        }
+      },
+      {
+        "tableName": "reglages_questionnaire",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `rappel` INTEGER NOT NULL, `heure_rappel` INTEGER NOT NULL, `en_pause` INTEGER NOT NULL, `signes_ovulation` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rappel",
+            "columnName": "rappel",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "heureRappel",
+            "columnName": "heure_rappel",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "enPause",
+            "columnName": "en_pause",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "signesOvulation",
+            "columnName": "signes_ovulation",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "memo_signaux",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `signaux_masques` TEXT, `detresse_vue_le` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "signauxMasques",
+            "columnName": "signaux_masques",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "detresseVueLe",
+            "columnName": "detresse_vue_le",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f90919fb3a5a54e31382d33c9ccf3541')"
+    ]
+  }
+}

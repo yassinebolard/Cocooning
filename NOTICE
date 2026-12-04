@@ -1,0 +1,68 @@
+Cocooning
+Copyright (C) 2026 yassinebolard et les contributeurs de Cocooning
+
+Ce programme est un logiciel libre : vous pouvez le redistribuer et le modifier selon les termes
+de la GNU Affero General Public License, version 3, publiée par la Free Software Foundation
+(fichier LICENSE). Il est distribué SANS AUCUNE GARANTIE, ni explicite ni implicite.
+
+Code source : https://github.com/yassinebolard/Cocooning
+
+---------------------------------------------------------------------------------------------
+Composants tiers embarqués
+---------------------------------------------------------------------------------------------
+
+La liste ci-dessous reprend celle de l'écran « À propos et licences » de l'appli
+(feature/apropos/.../Composants.kt), où le texte complet de chaque licence est consultable.
+
+Application Android
+  libsignal                    Signal Messenger, LLC                         GNU AGPL-3.0
+                               https://github.com/signalapp/libsignal
+  SQLCipher pour Android       Zetetic, LLC                                  BSD 3 clauses
+                               https://github.com/sqlcipher/sqlcipher-android
+  Bouncy Castle                The Legion of the Bouncy Castle Inc.          MIT
+                               https://www.bouncycastle.org
+  whisper.cpp et modèle        Les auteurs de ggml ; OpenAI (modèle Whisper)  MIT
+  Whisper base                 https://github.com/ggml-org/whisper.cpp
+  ZXing et                     Les auteurs de ZXing ; JourneyApps           Apache 2.0
+  zxing-android-embedded       https://github.com/zxing/zxing
+  osmdroid                     Les auteurs d'osmdroid                        Apache 2.0
+                               https://github.com/osmdroid/osmdroid
+  Firebase Cloud Messaging     Google LLC                                    Apache 2.0
+                               https://github.com/firebase/firebase-android-sdk
+  Android Jetpack (Compose,    The Android Open Source Project              Apache 2.0
+  Room, WorkManager, DataStore,
+  Navigation 3)
+  Kotlin, kotlinx, Ktor        JetBrains s.r.o. et contributeurs             Apache 2.0
+  OkHttp et Okio               Square, Inc.                                  Apache 2.0
+
+Serveur
+  Ktor, kotlinx                JetBrains s.r.o. et contributeurs             Apache 2.0
+  SQLite JDBC                  Xerial et contributeurs                       Apache 2.0
+  Logback, SLF4J               QOS.ch                                        EPL 1.0 / LGPL 2.1, MIT
+  ntfy (installé à part)       Philipp C. Heckel                             Apache 2.0 / GPL-2.0
+  Caddy (installé à part)      Matthew Holt et les auteurs de Caddy          Apache 2.0
+
+Données
+  OpenStreetMap                © contributeurs OpenStreetMap                ODbL 1.0
+  (carte de l'alerte S.O.S)    https://www.openstreetmap.org/copyright
+
+---------------------------------------------------------------------------------------------
+Polices
+---------------------------------------------------------------------------------------------
+
+  Baloo 2                      The Baloo 2 Project Authors                   SIL OFL 1.1
+                               core/designsystem/licences/OFL-Baloo2.txt
+  Montserrat                   The Montserrat Project Authors                SIL OFL 1.1
+                               core/designsystem/licences/OFL-Montserrat.txt
+
+Les polices sont fournies sous la SIL Open Font License, version 1.1. Elles peuvent être
+utilisées, étudiées, modifiées et redistribuées librement, à condition de ne pas être vendues
+seules. Le texte complet de la licence accompagne chaque police.
+
+---------------------------------------------------------------------------------------------
+Marques
+---------------------------------------------------------------------------------------------
+
+Android, Google Play et Firebase sont des marques de Google LLC. Samsung, OPPO, OVHcloud et les
+autres noms cités dans la documentation appartiennent à leurs propriétaires respectifs. Leur
+mention ne signifie aucun partenariat.

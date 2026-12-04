@@ -1,0 +1,31 @@
+# Configuration de ntfy (/etc/ntfy/server.yml), écrite par installer-ntfy.sh à chaque
+# déploiement : la modifier ici, dans le dépôt, puis redéployer.
+#
+# Rôle : réveiller un téléphone sans Google (ENF-EVO-03, repli de FCM). Le serveur Cocooning
+# publie un réveil vide sur le sujet aléatoire du téléphone ; le téléphone écoute ce sujet.
+# Aucun contenu de message ne passe par ntfy.
+
+# Adresse publique, derrière Cloudflare et Nginx Proxy Manager.
+base-url: "https://__DOMAINE_NTFY__"
+listen-http: ":2586"
+behind-proxy: true
+
+# Les téléphones s'abonnent sans compte (le sujet, long et aléatoire, sert de secret) ;
+# seul le serveur Cocooning, avec son jeton, peut publier.
+auth-file: "/var/lib/ntfy/user.db"
+auth-default-access: "read-only"
+enable-signup: false
+enable-login: false
+
+# Pas d'application web ni de pièces jointes.
+web-root: "disable"
+
+# Un réveil manqué pendant une coupure est rejoué au retour du téléphone, pendant 12 h.
+cache-file: "/var/cache/ntfy/cache.db"
+cache-duration: "12h"
+
+# Ligne de vie envoyée aux téléphones abonnés, sous les 100 s de Cloudflare.
+keepalive-interval: "45s"
+
+# Le serveur Cocooning publie depuis le conteneur lui-même.
+visitor-request-limit-exempt-hosts: "127.0.0.1"

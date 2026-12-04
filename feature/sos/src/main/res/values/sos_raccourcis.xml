@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sos_widget">#FFC8102E</color>
+    <string name="tuile_sos">S.O.S</string>
+    <string name="widget_sos_nom">S.O.S</string>
+    <string name="widget_sos_description">Ouvre le bouton S.O.S : maintenir 3 secondes pour alerter, puis 5 secondes pour annuler.</string>
+    <string name="widget_sos_maintenir">maintenir</string>
+    <string name="widget_sos_accessibilite">S.O.S. Ouvre le bouton à maintenir trois secondes.</string>
+</resources>

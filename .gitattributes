@@ -1,0 +1,6 @@
+# Scripts et fichiers lus sous Linux (Proxmox, conteneur) : toujours en fins de ligne LF, même
+# extraits sur Windows, sinon bash refuse de les lancer (« $'\r': command not found »).
+*.sh text eol=lf
+deploiement/** text eol=lf
+config/*.example text eol=lf
+gradlew text eol=lf

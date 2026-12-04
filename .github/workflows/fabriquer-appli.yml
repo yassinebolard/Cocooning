@@ -1,0 +1,141 @@
+# Fabrique VOTRE appli Cocooning, branchée sur VOTRE serveur, et la signe avec VOTRE clé.
+# Guide : docs/guides/05-fabriquer-appli.md
+#
+# À lancer dans votre copie PRIVÉE du dépôt (onglet Actions, « Fabriquer mon appli », Run workflow).
+# Le code est pris dans le dépôt public officiel, à la version demandée (la dernière par défaut) :
+# votre copie ne sert qu'à garder vos réglages dans ses secrets.
+
+name: Fabriquer mon appli
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à fabriquer (ex. v1.0.0). Vide : la dernière publiée."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  DEPOT_SOURCE: yassinebolard/Cocooning
+
+jobs:
+  apk:
+    name: Fabriquer l'APK signé
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Vérifier que ce dépôt est privé
+        if: ${{ !github.event.repository.private }}
+        run: |
+          echo "::error::Ce dépôt est public : vos réglages et votre appli seraient visibles de tous. Créez une copie PRIVÉE (guide 05-fabriquer-appli.md, étape 1)."
+          exit 1
+
+      - name: Vérifier les secrets
+        env:
+          COCOONING_SERVEUR: ${{ secrets.COCOONING_SERVEUR }}
+          SIGNATURE_CLE_BASE64: ${{ secrets.SIGNATURE_CLE_BASE64 }}
+          SIGNATURE_MOT_DE_PASSE: ${{ secrets.SIGNATURE_MOT_DE_PASSE }}
+          COCOONING_NTFY: ${{ secrets.COCOONING_NTFY }}
+          FIREBASE_CLE_API: ${{ secrets.FIREBASE_CLE_API }}
+        run: |
+          manque=""
+          [ -n "$COCOONING_SERVEUR" ] || manque="$manque COCOONING_SERVEUR"
+          [ -n "$SIGNATURE_CLE_BASE64" ] || manque="$manque SIGNATURE_CLE_BASE64"
+          [ -n "$SIGNATURE_MOT_DE_PASSE" ] || manque="$manque SIGNATURE_MOT_DE_PASSE"
+          if [ -n "$manque" ]; then
+            echo "::error::Secrets manquants :$manque (Settings, Secrets and variables, Actions). Voir le guide 05-fabriquer-appli.md."
+            exit 1
+          fi
+          case "$COCOONING_SERVEUR" in https://*) ;; *) echo "::error::COCOONING_SERVEUR doit commencer par https://"; exit 1;; esac
+          if [ -z "$COCOONING_NTFY" ] && [ -z "$FIREBASE_CLE_API" ]; then
+            echo "::warning::Ni ntfy ni Firebase : les messages n'arriveront que toutes les 15 minutes, appli fermée."
+          fi
+
+      - name: Choisir la version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEMANDEE: ${{ inputs.version }}
+        run: |
+          if [ -n "$DEMANDEE" ]; then v="$DEMANDEE"; else
+            v="$(gh api "repos/$DEPOT_SOURCE/releases/latest" --jq .tag_name)"
+          fi
+          case "$v" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "::error::Version invalide : $v (attendu : v1.0.0)"; exit 1;; esac
+          echo "Version fabriquée : $v"
+          echo "tag=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Récupérer le code de Cocooning ${{ steps.version.outputs.tag }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.DEPOT_SOURCE }}
+          ref: ${{ steps.version.outputs.tag }}
+          persist-credentials: false
+
+      # Java 17 : version cible du code. Java 25 : démon Gradle (gradle/gradle-daemon-jvm.properties).
+      - name: Installer Java 17 et 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            25
+
+      - name: Installer le SDK Android
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Configurer Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Écrire vos réglages (config/cocooning.properties et la signature)
+        env:
+          COCOONING_SERVEUR: ${{ secrets.COCOONING_SERVEUR }}
+          COCOONING_NTFY: ${{ secrets.COCOONING_NTFY }}
+          FIREBASE_CLE_API: ${{ secrets.FIREBASE_CLE_API }}
+          FIREBASE_ID_APPLI: ${{ secrets.FIREBASE_ID_APPLI }}
+          FIREBASE_ID_PROJET: ${{ secrets.FIREBASE_ID_PROJET }}
+          FIREBASE_ID_EXPEDITEUR: ${{ secrets.FIREBASE_ID_EXPEDITEUR }}
+          SIGNATURE_CLE_BASE64: ${{ secrets.SIGNATURE_CLE_BASE64 }}
+          SIGNATURE_MOT_DE_PASSE: ${{ secrets.SIGNATURE_MOT_DE_PASSE }}
+        run: |
+          umask 077
+          {
+            printf 'serveur.adresse=%s\n' "${COCOONING_SERVEUR%/}"
+            printf 'reveil.ntfy.adresse=%s\n' "${COCOONING_NTFY%/}"
+            printf 'firebase.cleApi=%s\n' "$FIREBASE_CLE_API"
+            printf 'firebase.idAppli=%s\n' "$FIREBASE_ID_APPLI"
+            printf 'firebase.idProjet=%s\n' "$FIREBASE_ID_PROJET"
+            printf 'firebase.idExpediteur=%s\n' "$FIREBASE_ID_EXPEDITEUR"
+          } > config/cocooning.properties
+          printf '%s' "$SIGNATURE_CLE_BASE64" | base64 -d > "$RUNNER_TEMP/cle-signature.p12"
+          {
+            printf 'magasin=%s\n' "$RUNNER_TEMP/cle-signature.p12"
+            printf 'motDePasseMagasin=%s\n' "$SIGNATURE_MOT_DE_PASSE"
+            printf 'alias=cocooning\n'
+            printf 'motDePasseCle=%s\n' "$SIGNATURE_MOT_DE_PASSE"
+          } > config/signature.properties
+          keytool -list -keystore "$RUNNER_TEMP/cle-signature.p12" -storepass "$SIGNATURE_MOT_DE_PASSE" -alias cocooning >/dev/null \
+            || { echo "::error::Clé de signature illisible : vérifiez SIGNATURE_CLE_BASE64 et SIGNATURE_MOT_DE_PASSE."; exit 1; }
+
+      - name: Fabriquer l'APK
+        run: ./gradlew :app:assembleRelease --console=plain
+
+      - name: Préparer le fichier
+        id: apk
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          mkdir -p sortie
+          cp app/build/outputs/apk/release/app-release.apk "sortie/cocooning-${TAG#v}.apk"
+          echo "nom=cocooning-${TAG#v}" >> "$GITHUB_OUTPUT"
+          rm -f config/cocooning.properties config/signature.properties "$RUNNER_TEMP/cle-signature.p12"
+
+      - name: Mettre l'APK à disposition (onglet Summary, section Artifacts)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.apk.outputs.nom }}
+          path: sortie/*.apk
+          retention-days: 7
+          if-no-files-found: error

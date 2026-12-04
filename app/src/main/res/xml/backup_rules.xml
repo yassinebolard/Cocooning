@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Sauvegarde automatique d'Android (Android 11 et moins). Toutes les bases sont exclues (cycle,
+   messagerie, clés Signal) : leur clé vit dans le Keystore du téléphone et n'est jamais
+   sauvegardée. Le changement de téléphone passe par EF-CPT-08.
+   Les cases des réglages du fabricant (assistant S.O.S) restent aussi : elles décrivent ce
+   téléphone-ci, pas le suivant.
+-->
+<full-backup-content>
+    <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="sos_reglages_marque.xml" />
+</full-backup-content>

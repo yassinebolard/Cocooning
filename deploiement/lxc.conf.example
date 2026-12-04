@@ -1,0 +1,41 @@
+# Paramètres du conteneur Cocooning sur le Proxmox (guide : docs/deploiement-proxmox.md).
+#
+# Copier ce fichier en lxc.conf, dans le même dossier, puis remplir les valeurs :
+#   cp lxc.conf.example lxc.conf && nano lxc.conf
+# Ce fichier est lu par les scripts de proxmox/ et par l'installation dans le conteneur.
+
+# Numéro du conteneur dans Proxmox. Doit être libre : « pct list » montre ceux qui existent.
+CTID=120
+
+# Nom de la machine.
+NOM=cocooning
+
+# Stockage des disques du conteneur. « pvesm status » liste les stockages : prendre celui de
+# type lvmthin ou zfspool (souvent local-lvm), qui permet les sauvegardes en mode snapshot.
+STOCKAGE=local-lvm
+
+# Stockage des modèles de conteneur (type dir, presque toujours « local »).
+STOCKAGE_MODELES=local
+
+# Taille du disque système et du disque des données (base et médias chiffrés), en Go.
+TAILLE_RACINE=8
+TAILLE_DONNEES=60
+
+# Pont réseau (« ip -br link | grep vmbr » sur le Proxmox ; souvent vmbr0).
+PONT=vmbr0
+
+# Adresse fixe du conteneur sur le réseau local, avec le masque (/24 le plus souvent),
+# et la passerelle (l'adresse de la box). Choisir une adresse hors de la plage DHCP de la box.
+IP=192.168.1.20/24
+PASSERELLE=192.168.1.1
+
+# Adresse locale de Nginx Proxy Manager (la machine ou le conteneur qui le fait tourner).
+# Seule cette adresse pourra joindre le serveur et ntfy. Vide : pas de pare-feu dans le conteneur.
+IP_NPM=192.168.1.40
+
+# Noms publics, déclarés chez Cloudflare. Vide pour DOMAINE_NTFY : ntfy n'est pas installé.
+DOMAINE_COCOONING=cocooning.exemple.fr
+DOMAINE_NTFY=ntfy.exemple.fr
+
+# Fuseau horaire du conteneur (heure de la sauvegarde quotidienne, horodatage des journaux).
+FUSEAU=Europe/Paris

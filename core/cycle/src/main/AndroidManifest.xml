@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Rappel du questionnaire quotidien (EF-CYC-06), coupé par défaut. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application>
+        <receiver
+            android:name=".rappel.RecepteurRappelQuestionnaire"
+            android:exported="false" />
+
+        <!--
+           Export pour le médecin (EF-CYC-13) : partage du fichier choisi par madame, lecture
+           accordée seulement à l'appli qu'elle choisit, et seulement pour ce fichier.
+        -->
+        <provider
+            android:name=".export.FournisseurExport"
+            android:authorities="${applicationId}.export"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/chemins_export" />
+        </provider>
+    </application>
+
+</manifest>

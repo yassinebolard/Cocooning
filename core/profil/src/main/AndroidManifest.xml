@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- NotificationsVerrou publie les notifications de l'appli (EF-NTF-06) ; permission demandée ailleurs. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+</manifest>

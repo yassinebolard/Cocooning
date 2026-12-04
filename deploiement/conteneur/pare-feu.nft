@@ -1,0 +1,19 @@
+#!/usr/sbin/nft -f
+# Pare-feu du conteneur Cocooning (/etc/nftables.conf), écrit par installer.sh.
+# Seul Nginx Proxy Manager (__IP_NPM__) joint le serveur (8080) et ntfy (2586). Le conteneur
+# n'a pas de SSH : on y entre depuis l'hôte avec « pct enter ».
+flush ruleset
+
+table inet filtre {
+    chain entree {
+        type filter hook input priority 0; policy drop;
+        iif "lo" accept
+        ct state established,related accept
+        ct state invalid drop
+        meta l4proto { icmp, ipv6-icmp } accept
+        ip saddr __IP_NPM__ tcp dport { 8080, 2586 } accept
+    }
+    chain transfert {
+        type filter hook forward priority 0; policy drop;
+    }
+}

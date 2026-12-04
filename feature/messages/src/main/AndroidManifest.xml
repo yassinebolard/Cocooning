@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Médias de la messagerie (EF-MSG-02 à 05) : le micro pour les notes vocales, et un partage de
+   fichier temporaire pour que l'appareil photo écrive la photo ou la vidéo prise. Le fichier
+   est chiffré puis effacé aussitôt.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Exigée pour ouvrir l'appareil photo quand l'appli la déclare déjà (lecture des QR codes). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <application>
+        <provider
+            android:name="fr.agdc.cocooning.feature.messages.FournisseurCapture"
+            android:authorities="${applicationId}.capture"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/chemins_capture" />
+        </provider>
+    </application>
+</manifest>

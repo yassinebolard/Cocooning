@@ -1,0 +1,34 @@
+# Serveur Cocooning (Ktor sur la JVM), installé par deploiement/conteneur/installer.sh.
+# Journal : journalctl -u cocooning -f
+[Unit]
+Description=Serveur Cocooning
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cocooning
+Group=cocooning
+WorkingDirectory=/var/lib/cocooning
+# Tous les réglages sont dans ce fichier (ENF-CONF-01). Le tas Java est borné à 384 Mo par le
+# script de démarrage (-Xmx384m, -XX:+UseSerialGC) : le conteneur n'a que 1 Go.
+ExecStart=/opt/cocooning/bin/cocooning-serveur /etc/cocooning/server.conf
+# 143 : arrêt normal de la JVM sur SIGTERM.
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+MemoryMax=750M
+UMask=0027
+
+# Isolation : le service n'écrit que dans /var/lib/cocooning.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/cocooning
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

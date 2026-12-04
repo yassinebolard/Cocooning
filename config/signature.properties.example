@@ -1,0 +1,11 @@
+# Signature de la version release (revue MASVS, décision D5). Copier en config/signature.properties
+# (ignoré par git) et remplir. Le magasin de clés ne va JAMAIS dans le dépôt (*.jks est ignoré).
+# Créer la clé une fois, dans PowerShell :
+#   keytool -genkeypair -v -keystore C:\cles\cocooning-release.jks -alias cocooning `
+#     -keyalg EC -groupname secp256r1 -validity 10000
+# Garder une copie du fichier .jks et de ses mots de passe hors du PC : sans eux, une mise à jour
+# de l'appli sur les téléphones demande de la désinstaller (et d'effacer ses données).
+magasin=C:/cles/cocooning-release.jks
+motDePasseMagasin=
+alias=cocooning
+motDePasseCle=

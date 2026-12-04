@@ -1,0 +1,23 @@
+name: 💡 Idée
+description: Proposer une amélioration ou une nouvelle fonction.
+labels: ["idée"]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Le besoin
+      description: Quand vous faites quoi, que vous manque-t-il ? Racontez une situation réelle.
+    validations:
+      required: true
+  - type: textarea
+    id: idee
+    attributes:
+      label: Votre idée
+      description: Ce que l'appli pourrait faire. Une capture ou un dessin aide beaucoup.
+  - type: checkboxes
+    id: valeurs
+    attributes:
+      label: Les valeurs du projet
+      options:
+        - label: L'idée respecte la vie privée (rien en clair hors du téléphone) et le consentement des deux personnes.
+          required: true

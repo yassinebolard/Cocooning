@@ -1,0 +1,21 @@
+# Réglages de l'installation du serveur Cocooning sur Debian (debian/installer.sh).
+#
+# Copier ce fichier en debian/debian.conf, dans le même dossier, puis remplir :
+#   cp debian/debian.conf.example debian/debian.conf && nano debian/debian.conf
+# Dans nano : Ctrl+O puis Entrée pour enregistrer, Ctrl+X pour quitter.
+# Après la première installation, une copie est gardée dans /etc/cocooning/debian.conf.
+
+# Adresse du serveur Cocooning : un sous-domaine de votre nom de domaine, qui pointe vers cette
+# machine (enregistrement A). Obligatoire.
+DOMAINE_COCOONING=cocooning.exemple.fr
+
+# Adresse de ntfy, pour réveiller les téléphones sans services Google (voir le guide des
+# notifications). Laisser vide pour ne pas installer ntfy (Firebase seulement).
+DOMAINE_NTFY=ntfy.exemple.fr
+
+# Adresse e-mail donnée à Let's Encrypt pour prévenir si un certificat HTTPS va expirer.
+# Facultatif : laisser vide pour n'en donner aucune.
+EMAIL_CERTIFICATS=
+
+# Fuseau horaire (heure de la sauvegarde quotidienne et des journaux).
+FUSEAU=Europe/Paris

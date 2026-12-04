@@ -1,0 +1,65 @@
+# Publication d'une version : à chaque étiquette vX.Y.Z poussée sur ce dépôt, fabrique le paquet
+# du serveur et crée la Release GitHub. Guide : docs/guides/12-signer-publier.md
+#
+# Pas d'APK ici : chaque couple fabrique le sien, branché sur son serveur
+# (workflow « Fabriquer mon appli »).
+
+name: Publier une version
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Paquet du serveur et Release
+    # Seulement dans le dépôt officiel : pas dans les copies privées faites pour fabriquer son appli.
+    if: github.repository == 'yassinebolard/Cocooning'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Vérifier que l'étiquette suit le fichier VERSION
+        run: |
+          attendu="v$(tr -d '[:space:]' < VERSION)"
+          [ "$GITHUB_REF_NAME" = "$attendu" ] || { echo "::error::Étiquette $GITHUB_REF_NAME, mais VERSION dit $attendu."; exit 1; }
+
+      - name: Installer Java 17 et 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            25
+
+      - name: Configurer Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Tester et empaqueter le serveur
+        run: ./gradlew :core:protocole:test :backend:test :backend:paquetDeploiement --console=plain
+
+      - name: Empreintes
+        run: |
+          mkdir -p sortie
+          cp backend/build/deploiement/cocooning-deploiement.tar sortie/
+          (cd sortie && sha256sum cocooning-deploiement.tar > SHA256SUMS.txt)
+          cat sortie/SHA256SUMS.txt
+
+      - name: Créer la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="$(awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## \\[?"v {on=1; next} on && /^## / {exit} on' CHANGELOG.md)"
+          [ -n "$notes" ] || notes="Voir CHANGELOG.md."
+          printf '%s\n\n%s\n' "$notes" "Installer le serveur : docs/guides/README.md. Fabriquer l'appli : docs/guides/05-fabriquer-appli.md." > notes.md
+          gh release create "$GITHUB_REF_NAME" sortie/cocooning-deploiement.tar sortie/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --title "Cocooning ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag

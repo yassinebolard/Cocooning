@@ -1,0 +1,54 @@
+name: 🐛 Problème
+description: Quelque chose ne marche pas comme prévu.
+labels: ["problème"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler ce problème ! 💜
+        ⚠️ Ne collez **jamais** de clé, de mot de passe, de phrase de récupération ni l'adresse de votre serveur.
+  - type: textarea
+    id: quoi
+    attributes:
+      label: Que se passe-t-il ?
+      description: Ce que vous voyez, et ce que vous attendiez à la place.
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Comment le reproduire
+      placeholder: |
+        1. Ouvrir...
+        2. Toucher...
+        3. Voir...
+    validations:
+      required: true
+  - type: dropdown
+    id: partie
+    attributes:
+      label: Partie concernée
+      options:
+        - L'appli Android
+        - Le serveur
+        - L'installation (guides, scripts)
+        - La fabrication de l'appli sur GitHub
+        - Autre
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version de Cocooning
+      placeholder: "1.0.0"
+  - type: input
+    id: telephone
+    attributes:
+      label: Téléphone et version d'Android
+      placeholder: "Samsung Galaxy A54, Android 14"
+  - type: textarea
+    id: journal
+    attributes:
+      label: Message d'erreur ou journal (facultatif)
+      description: Par exemple la sortie de `journalctl -u cocooning -n 50 --no-pager`, relue pour en retirer toute donnée personnelle.
+      render: text

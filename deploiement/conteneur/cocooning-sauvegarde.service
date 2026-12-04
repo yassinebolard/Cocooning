@@ -1,0 +1,9 @@
+# Export chiffré du serveur Cocooning, lancé par cocooning-sauvegarde.timer.
+[Unit]
+Description=Sauvegarde chiffrée de Cocooning
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cocooning-sauvegarder
+Nice=10
+IOSchedulingClass=idle

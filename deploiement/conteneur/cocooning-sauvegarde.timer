@@ -1,0 +1,11 @@
+# Chaque nuit vers 3 h 30 (heure du conteneur), ou au démarrage si la nuit a été manquée.
+[Unit]
+Description=Sauvegarde chiffrée quotidienne de Cocooning
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

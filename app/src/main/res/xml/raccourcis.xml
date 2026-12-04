@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Raccourcis de l'icône (appui long) : création rapide d'une note ou d'une liste. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="nouvelle_note"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/raccourci_note"
+        android:shortcutLongLabel="@string/raccourci_note">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="fr.agdc.cocooning"
+            android:targetClass="fr.agdc.cocooning.MainActivity">
+            <extra android:name="fr.agdc.cocooning.NOUVELLE_NOTE" android:value="note" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="nouvelle_liste"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/raccourci_liste"
+        android:shortcutLongLabel="@string/raccourci_liste">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="fr.agdc.cocooning"
+            android:targetClass="fr.agdc.cocooning.MainActivity">
+            <extra android:name="fr.agdc.cocooning.NOUVELLE_NOTE" android:value="liste" />
+        </intent>
+    </shortcut>
+</shortcuts>
